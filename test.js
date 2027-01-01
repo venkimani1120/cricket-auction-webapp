@@ -14,12 +14,50 @@ const call = (path, method = 'GET', body, admin = true) => fetch(base + path, {
     try { await call('seasons'); break; } catch (e) { if (i > 50) throw e; await new Promise(r => setTimeout(r, 200)); }
   }
   assert.strictEqual((await call('seasons', 'POST', { name: 'x' }, false)).status, 401);
+  // routes: / goes to the guest page, both pages serve the app
+  const root = await fetch('http://localhost:3999/', { redirect: 'manual' });
+  assert.deepStrictEqual([root.status, root.headers.get('location')], [302, '/watch']);
+  for (const path of ['/watch', '/admin']) assert.ok((await (await fetch('http://localhost:3999' + path)).text()).includes('<title>'));
   const { id } = await (await call('seasons', 'POST', { name: 'CI season' })).json();
   const state = { teams: [], players: [{ name: 'A', mobile: '9999999999' }], cur: null, bid: 0, lead: null };
   assert.strictEqual((await call('seasons/' + id, 'PUT', { state, version: 1 })).status, 200);
   assert.strictEqual((await call('seasons/' + id, 'PUT', { state, version: 1 })).status, 409);
   const guest = await (await call('seasons/' + id, 'GET', undefined, false)).json();
   assert.strictEqual(guest.state.players[0].mobile, undefined);
+  // tournament result
+  const teamState = { ...state, teams: [{ name: 'T1', captain: 'C1', purse: 1000, size: 2 }, { name: 'T2', captain: 'C2', purse: 1000, size: 2 }] };
+  assert.strictEqual((await call('seasons/' + id, 'PUT', { state: teamState, version: 2 })).status, 200);
+  assert.strictEqual((await call('seasons/' + id + '/result', 'PUT', { winner: 0 }, false)).status, 401);
+  assert.strictEqual((await call('seasons/' + id + '/result', 'PUT', { winner: 0, runnerUp: 0 })).status, 400);
+  assert.strictEqual((await call('seasons/' + id + '/result', 'PUT', { winner: 1, runnerUp: 0, note: 'Won by 5 runs', date: '2027-01-01' })).status, 204);
+  const tour = (await (await call('tournaments', 'GET', undefined, false)).json()).find(t => t.id === id);
+  assert.strictEqual(tour.teams[tour.result.winner].name, 'T2');
+  assert.ok(!JSON.stringify(tour).includes('9999999999')); // no mobile numbers
+  // viewers + chat
+  const vid = 'testviewer' + Date.now();
+  const pres = await (await call('seasons/' + id + '/presence', 'POST', { vid, name: 'Guest A' }, false)).json();
+  assert.deepStrictEqual([pres.live, pres.total], [1, 1]);
+  assert.strictEqual((await call('seasons/' + id + '/viewers', 'GET', undefined, false)).status, 401);
+  assert.strictEqual((await (await call('seasons/' + id + '/viewers')).json()).list[0].name, 'Guest A');
+  assert.strictEqual((await call('seasons/' + id + '/chat', 'POST', { vid, name: 'Guest A', text: 'x'.repeat(300) }, false)).status, 201);
+  assert.strictEqual((await call('seasons/' + id + '/chat', 'POST', { vid, name: 'Guest A', text: 'again' }, false)).status, 429);
+  assert.strictEqual((await call('seasons/' + id + '/chat', 'POST', { text: 'Welcome all' })).status, 201);
+  const msgs = await (await call('seasons/' + id + '/chat', 'GET', undefined, false)).json();
+  assert.deepStrictEqual(msgs.map(m => [m.name, m.text.length]), [['Guest A', 240], ['Auctioneer', 11]]);
+  assert.strictEqual((await call('chat/' + msgs[0].id, 'DELETE', undefined, false)).status, 401);
+  assert.strictEqual((await call('chat/' + msgs[0].id, 'DELETE')).status, 204);
+  // schedule: guests wait for the auction time
+  const future = new Date(Date.now() + 3600e3).toISOString();
+  assert.strictEqual((await call('seasons/' + id + '/schedule', 'PUT', { auctionAt: future, matchFrom: '2027-02-10', matchTo: '2027-02-09' })).status, 400);
+  assert.strictEqual((await call('seasons/' + id + '/schedule', 'PUT', { auctionAt: future, matchFrom: '2027-02-10', matchTo: '2027-02-12' }, false)).status, 401);
+  assert.strictEqual((await call('seasons/' + id + '/schedule', 'PUT', { auctionAt: future, matchFrom: '2027-02-10', matchTo: '2027-02-12' })).status, 204);
+  const listed = (await (await call('seasons', 'GET', undefined, false)).json()).find(s => s.id === id);
+  assert.deepStrictEqual([listed.open, listed.matches], [false, { from: '2027-02-10', to: '2027-02-12' }]);
+  assert.strictEqual((await call('seasons/' + id, 'GET', undefined, false)).status, 403);
+  assert.strictEqual((await call('seasons/' + id + '/chat', 'GET', undefined, false)).status, 403);
+  assert.strictEqual((await call('seasons/' + id)).status, 200);
+  assert.strictEqual((await call('seasons/' + id + '/schedule', 'PUT', { auctionAt: new Date(Date.now() - 1000).toISOString(), matchFrom: '2027-02-10' })).status, 204);
+  assert.strictEqual((await call('seasons/' + id, 'GET', undefined, false)).status, 200);
   // delete season
   assert.strictEqual((await call('seasons/' + id, 'DELETE', undefined, false)).status, 401);
   assert.strictEqual((await call('seasons/' + id, 'DELETE')).status, 204);

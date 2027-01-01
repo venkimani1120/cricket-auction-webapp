@@ -83,20 +83,8 @@ button,input,select{font:inherit;color:inherit}
 .empty h3{color:var(--ink);font-size:1.1rem;margin-bottom:6px}
 
 /* landing */
-.hero{position:relative;overflow:hidden;border-radius:22px;padding:clamp(24px,5vw,48px);background:linear-gradient(135deg,#e6f6ec 0%,#f4fbf6 55%,#fff6dc 100%);border:1px solid var(--line);margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
-.hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(11,107,71,.03) 0 60px,transparent 60px 120px);pointer-events:none}
-.hero>*{position:relative;z-index:1}
-.hero h1{font-size:clamp(1.8rem,5.5vw,3rem);font-weight:800;max-width:14ch;color:var(--pri-2)}
-.hero p{max-width:46ch;color:var(--mut);margin:12px 0 0;font-size:1.05rem}
-.art{position:relative;justify-self:center;width:min(100%,340px);aspect-ratio:1}
-.art img{width:72%;position:absolute;left:14%;top:12%;filter:drop-shadow(0 18px 30px rgba(11,77,52,.25));border-radius:22%}
-.art .fl{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);padding:8px 12px;font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap;animation:float 5s ease-in-out infinite}
-.art .fl small{display:block;color:var(--mut);font-weight:600;font-size:.68rem}
-.art .fl b{font-size:1.05rem;color:var(--pri)}
-.art .f1{left:0;top:4%}.art .f2{right:0;bottom:10%;animation-delay:-2.5s}
-.art .f2 .stampm{color:#fff;background:var(--red);border-radius:8px;padding:2px 8px;font-size:.75rem;letter-spacing:.06em}
-@keyframes float{50%{transform:translateY(-8px)}}
-.enter{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.enter{display:grid;grid-template-columns:minmax(0,480px);justify-content:center;gap:14px;padding-top:clamp(8px,6vh,56px)}
+.enter .alt{margin-top:14px;text-align:center;color:var(--pri);font-weight:700;text-decoration:none;font-size:.92rem}.enter .alt:hover{text-decoration:underline}
 .enter .card{display:flex;flex-direction:column}
 .enter .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--pri-soft);color:var(--pri);margin-bottom:12px}
 .enter form{display:grid;gap:12px;margin-top:auto}
@@ -209,6 +197,53 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .c-sub{display:block}
 td.c-st{width:1%;white-space:nowrap}
 .rowacts .btn.sm{padding:6px 8px}
+/* tournaments */
+.tours{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.tour{padding:0;overflow:hidden}
+.tour-top{display:flex;align-items:center;gap:16px;padding:20px}
+.tour.champ .tour-top{background:linear-gradient(120deg,#fff5d1 0%,#fffbef 55%,color-mix(in srgb,var(--tc) 10%,#fff) 100%);border-bottom:1px solid #f1dfa6}
+.tour-top h3{font-size:1.35rem;font-weight:800;overflow-wrap:anywhere}.tour.champ h3{color:var(--pri-2)}.tour.pending h3{font-size:1.05rem;color:var(--mut)}
+.tour .lbl{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:2px}
+.trophy{width:64px;height:64px;flex:none;filter:drop-shadow(0 6px 10px rgba(226,158,0,.35))}.trophy.dim{filter:grayscale(1) opacity(.35)}
+.tour-b{padding:6px 20px 14px}
+.kvrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.92rem}.kvrow span{color:var(--mut)}.kvrow b{text-align:right}
+.csq summary{cursor:pointer;font-weight:700;padding:10px 0 2px;color:var(--pri)}.csq .roster{margin-top:4px}
+.tour-f{padding:12px 20px;border-top:1px solid var(--line);background:var(--surface-2)}
+.tour-h{padding:18px 20px 0}.tour-h h2{margin-top:2px}.rform{padding:14px 20px 20px}
+.titles{margin-bottom:14px}.tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tchip{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--surface-2);font-size:.88rem}.tchip span{color:var(--mut);font-size:.8rem}
+.tchip.top{background:#fff3c4;box-shadow:inset 0 0 0 1px #f1d27a}
+.chip.champ{background:#fff3c4;color:#8a5a00}.chip.champ svg{width:14px;height:14px}
+.team.won{border-color:#f1d27a;box-shadow:0 0 0 2px #fff0b8,var(--shadow)}
+/* viewers + chat */
+.vcs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.vcc{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;font-size:.82rem;color:var(--mut);box-shadow:var(--shadow)}.vcc b{color:var(--ink);font-size:.95rem}.vcc svg{width:16px;height:16px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.msgs{height:min(58vh,520px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;margin-top:12px;background:var(--surface-2);border-radius:12px;overscroll-behavior:contain}
+.msg{max-width:85%;align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:6px 10px 8px}
+.msg.me{align-self:flex-end;background:var(--pri-soft);border-color:#cfe6d8;border-radius:14px 14px 4px 14px}
+.msg.adm{background:#fffaeb;border-color:#f1d27a}
+.msg .mh{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--mut);margin-bottom:2px}.msg .mh b{color:var(--ink)}.msg .mh .chip{padding:0 6px;font-size:.66rem}
+.msg .mt{overflow-wrap:anywhere;white-space:pre-wrap}
+.msg .mx{border:0;background:none;color:var(--mut);cursor:pointer;padding:0;margin-left:auto;display:grid}.msg .mx svg{width:14px;height:14px}.msg .mx:hover{color:var(--red)}
+.chatf{display:flex;gap:8px;margin-top:10px}.chatf input{flex:1;min-width:0;min-height:46px;padding:10px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-size:1rem}
+.chatf input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)}
+.tab{position:relative}.bdg{background:var(--red);color:#fff;border-radius:999px;font-size:.66rem;font-weight:800;padding:1px 6px;min-width:18px;line-height:1.4}
+/* schedule */
+.season .meta{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mut);margin-top:3px}.season .meta svg{width:14px;height:14px}
+.season .sacts{display:flex;flex-direction:column;gap:2px}
+.season.locked{background:linear-gradient(135deg,var(--surface) 0%,var(--surface-2) 100%)}.season.locked .open{cursor:default}.season.locked .ic{background:var(--surface-2);color:var(--mut)}
+.season.locked:hover{transform:none;box-shadow:var(--shadow);border-color:var(--line)}
+.cd{display:inline-block;margin-top:8px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--pri);background:var(--pri-soft);border-radius:8px;padding:3px 10px}
+.season.editing{grid-column:1/-1;display:block;padding:18px}.season.editing:hover{transform:none}.season.editing h2{margin-bottom:12px}
+.seg{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:11px;border:1px solid var(--line);min-height:46px}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-weight:700;font-size:.88rem;color:var(--mut);padding:6px 8px;touch-action:manipulation;white-space:nowrap}
+.seg button svg{width:16px;height:16px}.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff;box-shadow:var(--shadow)}
+.seg button:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:1px}
+.info{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.9rem;box-shadow:var(--shadow)}
+.info.warn{background:var(--amber-soft);border-color:#f1d27a}
 /* toast + sold overlay */
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:var(--shadow-lg);transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:var(--red);color:#fff}
@@ -226,12 +261,14 @@ td.c-st{width:1%;white-space:nowrap}
   .split{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.4fr);gap:14px;align-items:start}
 }
 @media(max-width:719px){
-  .hero{grid-template-columns:1fr;gap:8px}.art{width:min(70%,210px);order:-1}
   .picks{max-height:none}
   .tabsbar{display:none}
   .tabs.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;border:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:2px}
   .tabs.bottom .tab{flex-direction:column;gap:2px;font-size:.7rem;min-height:52px;padding:4px}
   .tabs.bottom .tab[aria-selected=true]{box-shadow:none;background:var(--pri-soft)}
+  .vcs{flex-wrap:nowrap}.vcc{flex:1;justify-content:center;padding:6px 8px}
+  .tabs.bottom .bdg{position:absolute;top:2px;left:calc(50% + 6px)}
+  .msgs{height:calc(100dvh - 330px);min-height:260px}
   body.hasnav .page{padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
   body.hasnav #toast{bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom))}
   body.hasnav .actions{position:sticky;bottom:calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:8px;margin-inline:-8px;border-radius:14px}
@@ -247,7 +284,7 @@ td.c-st{width:1%;white-space:nowrap}
   table.cards .c-sub{display:inline}table.cards .c-sub::before{content:" · "}
   table.cards td.c-x{grid-column:1/-1;color:var(--mut);font-size:.85rem;padding-left:44px}
 }
-@media(min-width:720px){.tabs.bottom{display:none}}
+@media(min-width:720px){.tabs.bottom{display:none}.form .segf{grid-column:span 2}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -266,9 +303,18 @@ td.c-st{width:1%;white-space:nowrap}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
 const BASE=110,STEP=10;
+// /admin is the auctioneer's page, /watch (the shared link) is the guests' page; each only shows its own screens
+const MODE=location.pathname.replace(/\/+$/,'')==='/admin'?'admin':'watch';
+document.title=(MODE==='admin'?'Auctioneer':'Live Auction')+' · Cricket Player Auction';
 let key='',guest='',seasons=[],sid=null,S=null,V=0,tab='auction',busy=false,pq='',pf='all',lastBid=null;
 // master list (admin only): players that can be added to any season
 let hv='seasons',master=null,mq='',aq='',editId=null;const sel=new Set();
+// tournaments: trophy results for every season; R is the open season's result
+let tours=null,rid=null,R=null;
+// viewers + chat for the open season
+let VID='',VC=null,vlist=null,msgs=[],chatAt=0,unread=0,draft='',tick=0;
+try{VID=localStorage.getItem('vid')||''}catch(e){}
+if(!/^[a-z0-9]{8,40}$/i.test(VID)){VID=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/-/g,'');try{localStorage.setItem('vid',VID)}catch(e){}}
 const $=id=>document.getElementById(id),val=id=>$(id).value.trim();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=(url,method='GET',body)=>fetch('/api/'+url,{method,headers:{'Content-Type':'application/json','x-key':encodeURIComponent(key)},body:body&&JSON.stringify(body)});
@@ -320,18 +366,20 @@ const I={
   trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
   vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
   mute:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',
+  chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 async function enter(admin){
+  if(!!admin!==(MODE==='admin'))return; // each page only signs in its own kind of user
   try{
     if(admin){key=val('pw');if(!(await api('login','POST')).ok){key='';return say('Wrong password.',1)}}
     else{guest=val('gn');if(!guest)return say('Enter your name.',1)}
-    seasons=await(await api('seasons')).json();say();render();
+    await refreshSeasons();say();render();
   }catch(e){fail()}
 }
-function logout(){key='';guest='';sid=null;S=null;V=0;master=null;hv='seasons';sel.clear();render()}
+function logout(){key='';guest='';sid=null;S=null;V=0;master=null;tours=null;rid=null;hv='seasons';sel.clear();render()}
 async function delSeason(id){
   const s=seasons.find(x=>x.id===id);if(!s)return;
   const typed=prompt(`Delete the season "${s.name}"?\n\nIts teams, players, bids and results are removed permanently. Master-list players are kept.\n\nType the season name to confirm:`);
@@ -341,15 +389,16 @@ async function delSeason(id){
     seasons=seasons.filter(x=>x.id!==id);render();say(`"${s.name}" deleted.`)}catch(e){fail()}
 }
 function home(){sid=null;S=null;hv='seasons';say();render()}
-async function open_(id){sid=id;S=null;V=0;tab='auction';say();render();try{await load()}catch(e){fail()}}
+async function open_(id){const ss=seasons.find(x=>x.id===id);if(!key&&isLocked(ss))return say('This season opens on '+fmtDT(ss.auctionAt)+'.',1);sid=id;S=null;V=0;R=null;tab='auction';VC=null;vlist=null;msgs=[];chatAt=0;unread=0;draft='';say();render();try{await load()}catch(e){fail()}presence();pollChat()}
 async function load(){
   const id=sid,r=await api('seasons/'+id);
-  if(r.status===404&&id===sid){seasons=seasons.filter(s=>s.id!==id);home();try{seasons=await(await api('seasons')).json();render()}catch(e){}return say('This season was deleted.',1)}
+  if(r.status===404&&id===sid){seasons=seasons.filter(s=>s.id!==id);home();try{await refreshSeasons();render()}catch(e){}return say('This season was deleted.',1)}
+  if(r.status===403&&id===sid){const d=await r.json().catch(()=>({}));home();try{await refreshSeasons();render()}catch(e){}return say('This season opens '+(d.auctionAt?'on '+fmtDT(d.auctionAt):'later')+'.',1)}
   if(!r.ok)throw Error();
   const d=await r.json();
   if(id!==sid||d.version===V||(S&&['INPUT','SELECT'].includes(document.activeElement.tagName)))return;
   const before=S&&new Map(S.players.map(p=>[p.id,p.status]));
-  S=d.state;V=d.version;render();
+  S=d.state;V=d.version;R=d.result;render();
   // another screen sold or unsold a player since the last poll (even one this screen never saw on auction)
   if(before){const ch=S.players.filter(p=>(p.status==='sold'||p.status==='unsold')&&before.has(p.id)&&before.get(p.id)!==p.status);if(ch.length)showResult(ch[ch.length-1])}
 }
@@ -362,10 +411,52 @@ async function save(m){
   }catch(e){V=0;S=null;fail()}
   busy=false;return ok;
 }
+async function refreshSeasons(){
+  const list=await(await api('seasons')).json(),t=Date.now();
+  seasons=list.map(s=>({...s,openAt:s.open?0:t+s.startsIn}));
+}
 async function addSeason(){
   const name=val('sn');if(!name)return say('Enter a season name.',1);
-  try{const r=await api('seasons','POST',{name});if(!r.ok)return say('Season not created.',1);
-    const {id}=await r.json();seasons.push({id,name});open_(id)}catch(e){fail()}
+  const sc=readSched('n');if(!sc)return;
+  try{const r=await api('seasons','POST',{name,...sc});if(!r.ok)return say('Season not created. Check the dates.',1);
+    const {id}=await r.json();await refreshSeasons();open_(id)}catch(e){fail()}
+}
+// schedule: auction date & time (guests wait for it) and match days (one day or a range)
+let schedId=null;
+const dtLocal=iso=>{if(!iso)return'';const d=new Date(iso),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+const fmtDT=iso=>new Date(iso).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const fmtDays=m=>{
+  if(!m)return'';const d=x=>new Date(x+'T00:00'),a=d(m.from),b=d(m.to),o={day:'numeric',month:'short',year:'numeric'};
+  if(m.from===m.to)return a.toLocaleDateString('en-IN',{weekday:'short',...o});
+  const n=Math.round((b-a)/864e5)+1,sameM=a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear();
+  return (sameM?a.getDate():a.toLocaleDateString('en-IN',a.getFullYear()===b.getFullYear()?{day:'numeric',month:'short'}:o))+' – '+b.toLocaleDateString('en-IN',o)+` · ${n} days`;
+};
+const cdTxt=ms=>{if(ms<=0)return'Starting now…';const x=Math.floor(ms/1000),z=n=>String(n).padStart(2,'0'),d=Math.floor(x/86400);
+  return (d?d+'d ':'')+z(Math.floor(x%86400/3600))+'h '+z(Math.floor(x%3600/60))+'m '+z(x%60)+'s'};
+const schedFields=(p,s={})=>{const m=s.matches,multi=!!m&&m.to!==m.from;return `
+  <label class="fld"><span>Auction date &amp; time</span><input type="datetime-local" id="${p}at" value="${dtLocal(s.auctionAt)}"></label>
+  <div class="fld segf"><span>Matches</span><div class="seg" id="${p}seg" role="group" aria-label="Match days"><button type="button" data-v="1" aria-pressed="${!multi}" onclick="toggleTo('${p}',false)">${ic('cal')}Single day</button><button type="button" data-v="2" aria-pressed="${multi}" onclick="toggleTo('${p}',true)">${ic('cal')}Multiple days</button></div></div>
+  <label class="fld"><span id="${p}fl">${multi?'First match day':'Match day'}</span><input type="date" id="${p}mf" value="${m?m.from:''}"></label>
+  <label class="fld" id="${p}tw" ${multi?'':'hidden'}><span>Last match day</span><input type="date" id="${p}mto" value="${multi?m.to:''}"></label>`};
+const isMulti=p=>$(p+'seg').querySelector('[aria-pressed=true]').dataset.v==='2';
+function toggleTo(p,multi){$(p+'seg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='2')===multi));$(p+'tw').hidden=!multi;$(p+'fl').textContent=multi?'First match day':'Match day';if(multi)$(p+'mto').focus()}
+function readSched(p){
+  const at=val(p+'at'),multi=isMulti(p),from=val(p+'mf'),to=multi?val(p+'mto'):from;
+  if(multi&&from&&!to){say('Pick the last match day.',1);return null}
+  if(multi&&!from&&to){say('Pick the first match day.',1);return null}
+  if(from&&to<from){say('The last match day must be on or after the first.',1);return null}
+  return {auctionAt:at?new Date(at).toISOString():null,matchFrom:from||null,matchTo:to||null};
+}
+async function saveSched(id){
+  const sc=readSched('e');if(!sc)return;
+  try{const r=await api('seasons/'+id+'/schedule','PUT',sc);if(!r.ok)return say('Schedule not saved. Check the dates.',1);
+    schedId=null;await refreshSeasons();render();say('Schedule saved.')}catch(e){fail()}
+}
+const isLocked=s=>!!s&&!!s.openAt&&Date.now()<s.openAt;
+// the season's schedule shown inside it
+function schedBar(){
+  const s=seasons.find(x=>x.id===sid);if(!s||(!s.matches&&!(key&&s.auctionAt)))return '';
+  return `<div class="info${key&&isLocked(s)?' warn':''}">${s.matches?`<span>🏏 <b>Matches:</b> ${fmtDays(s.matches)}</span>`:''}${key&&s.auctionAt?`<span>${isLocked(s)?`🔒 Guests can watch from <b>${fmtDT(s.auctionAt)}</b> · <span data-cd="${s.openAt}">${cdTxt(s.openAt-Date.now())}</span>`:`🔨 Auction opened ${fmtDT(s.auctionAt)}`}</span>`:''}</div>`;
 }
 function addTeam(){
   const name=val('tn'),captain=val('tc'),purse=+val('tp'),size=+val('tm');
@@ -382,7 +473,7 @@ const readP=()=>({name:val('pn'),city:val('pc'),mobile:val('pm'),role:val('pr'),
 const validP=p=>p.name&&p.city&&/^\+?\d{10,15}$/.test(mob(p.mobile));
 async function loadMaster(){const r=await api('players');if(!r.ok)throw Error();master=await r.json()}
 async function ensureMaster(){if(master)return;try{await loadMaster()}catch(e){master=[];fail()}render()}
-function setHome(h){hv=h;editId=null;say();render();window.scrollTo({top:0});if(h==='master')ensureMaster()}
+function setHome(h){hv=h;editId=null;rid=null;say();render();window.scrollTo({top:0});if(h==='master')ensureMaster();if(h==='tournaments')loadTours()}
 // create players in the master list; returns the new ids
 async function createMaster(list){
   const r=await api('players','POST',{players:list});if(!r.ok)throw Error();return r.json();
@@ -519,7 +610,58 @@ function pdf(i){
   const d=new jspdf.jsPDF({orientation:'landscape'}),t=S.teams[i];
   d.text(`${t.name} (Captain: ${t.captain})`,14,14);d.autoTable({head:[HEAD],body:rows(i),startY:20,headStyles:{fillColor:[11,107,71]}});d.save(file(i)+'.pdf');
 }
-function setTab(t){tab=t;say();render();window.scrollTo({top:0});if(t==='players')ensureMaster()}
+function setTab(t){tab=t;if(t===chatTab())unread=0;say();render();window.scrollTo({top:0});if(t==='players')ensureMaster();if(t==='viewers')loadViewers()}
+const chatTab=()=>key?'viewers':'chat';
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const ago=t=>{const x=(Date.now()-new Date(t))/1000;return x<60?'just now':x<3600?Math.floor(x/60)+' min ago':Math.floor(x/3600)+' h ago'};
+// guests check in so the auctioneer can see who is watching
+async function presence(){
+  if(key||!guest||!sid)return;const id=sid;
+  try{const r=await api('seasons/'+id+'/presence','POST',{vid:VID,name:guest});if(r.ok&&id===sid){VC=await r.json();const e=$('vc');if(e)e.innerHTML=vcHtml()}}catch(e){}
+}
+async function loadViewers(){
+  if(!key||!sid)return;const id=sid;
+  try{const r=await api('seasons/'+id+'/viewers');if(r.ok&&id===sid){vlist=await r.json();const e=$('vbox');if(e)e.innerHTML=viewersHtml()}}catch(e){}
+}
+const vcHtml=()=>[['Live',VC?.live,'dot'],['Total',VC?.total],['Peak',VC?.peak]].map(([l,n,d])=>`<span class="vcc">${d?'<i class="dot"></i>':ic('eye')}<b>${n??'–'}</b>${l}<span class="hide-m"> viewers</span></span>`).join('');
+async function pollChat(full){
+  if(!sid)return;const id=sid,first=!chatAt;
+  try{
+    const r=await api(`seasons/${id}/chat?after=${full?0:chatAt}`);if(!r.ok||id!==sid)return;
+    const list=await r.json();
+    if(full){const keep=new Set(list.map(m=>m.id));msgs=msgs.filter(m=>keep.has(m.id))}
+    const have=new Set(msgs.map(m=>m.id)),fresh=list.filter(m=>!have.has(m.id));
+    if(!fresh.length&&!full)return;
+    msgs=[...msgs,...fresh].sort((a,b)=>a.at-b.at).slice(-100);chatAt=Math.max(chatAt,...msgs.map(m=>m.at),0);
+    if(!first&&tab!==chatTab())unread+=fresh.filter(m=>!(m.vid===VID||(key&&m.admin))).length;
+    renderChat();renderTabs();
+  }catch(e){}
+}
+function renderChat(force){
+  const el=$('chatlist');if(!el)return;const near=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+  el.innerHTML=msgsHtml();if(near||force)el.scrollTop=el.scrollHeight;
+}
+const msgsHtml=()=>msgs.length?msgs.map(m=>`<div class="msg${m.admin?' adm':''}${(!m.admin&&m.vid===VID)||(key&&m.admin)?' me':''}"><div class="mh"><b>${m.admin?'🔨 ':''}${esc(m.name)}</b><span>${hm(m.at)}</span>${key?`<button class="mx" onclick="delMsg('${esc(m.id)}')" title="Delete message" aria-label="Delete message">${ic('x')}</button>`:''}</div><div class="mt">${esc(m.text)}</div></div>`).join('')
+  :'<div class="empty small" style="margin:auto">No messages yet. Say hello!</div>';
+async function sendChat(){
+  const text=val('ct');if(!text)return;
+  try{const r=await api('seasons/'+sid+'/chat','POST',{vid:VID,name:guest,text});
+    if(r.status===429)return say('Slow down a little before sending again.',1);if(!r.ok)return say('Message not sent.',1);
+    draft='';$('ct').value='';$('cc').textContent='240';await pollChat();renderChat(true)}catch(e){fail()}
+}
+async function delMsg(id){try{if((await api('chat/'+id,'DELETE')).ok){msgs=msgs.filter(m=>m.id!==id);renderChat()}}catch(e){fail()}}
+function chatCard(){
+  return `<div class="card chat"><h2>💬 Auction chat <span class="chip">Public</span></h2>
+    <div id="chatlist" class="msgs" aria-live="polite">${msgsHtml()}</div>
+    <form class="chatf" onsubmit="event.preventDefault();sendChat()"><input id="ct" maxlength="240" autocomplete="off" placeholder="${key?'Message everyone as Auctioneer':'Keep it friendly. Messages are public.'}" value="${esc(draft)}" oninput="draft=this.value;$('cc').textContent=240-this.value.length" aria-label="Chat message"><button class="btn pri">Send</button></form>
+    <p class="mut small" style="margin:6px 0 0">Public chat · <span id="cc">${240-draft.length}</span> characters left · latest 100 messages</p></div>`;
+}
+const viewersHtml=()=>!vlist?'<p class="mut">Loading viewers…</p>'
+  :`<div class="stats three">${[['Live now',vlist.live],['Total (24h)',vlist.total],['Peak',vlist.peak]].map(([l,n])=>`<div class="card stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+   <div class="card tl"><h2>${ic('eye')}Viewers <span class="chip">${vlist.list.length}</span></h2><p class="sub">Guests who opened this season in the last 24 hours. Only the auctioneer sees this list.</p>
+   ${vlist.list.length?`<ul>${vlist.list.map(v=>`<li>${av(v.name)}<span style="flex:1;min-width:0"><b>${esc(v.name)}</b><span class="mut small" style="display:block">Joined ${hm(v.firstSeen)} · last seen ${ago(v.lastSeen)}</span></span>${v.live?'<span class="chip live">Live</span>':'<span class="chip">Left</span>'}</li>`).join('')}</ul>`:'<p class="mut">No guests yet. Share the app link so people can watch.</p>'}</div>`;
+function viewViewers(){return `<div class="split"><div id="vbox" class="stack">${viewersHtml()}</div>${chatCard()}</div>`}
+function viewChat(){return chatCard()}
 function filterRows(list,q,f,none){
   q=q.toLowerCase();let n=0;
   document.querySelectorAll(list).forEach(r=>{const ok=(!f||f==='all'||r.dataset.s===f)&&r.dataset.q.includes(q);r.hidden=!ok;n+=ok;
@@ -535,20 +677,73 @@ const searchBox=(v,fn,ph)=>`<label class="search">${ic('search')}<input type="se
 const playerForm=(submit,label)=>`<form class="form" onsubmit="event.preventDefault();${submit}">${field('pn','Player name','text','Full name','autocomplete="off" oninput="suggest()"')}${field('pc','City','text','e.g. Guntur')}${field('pm','Mobile number','tel','10-digit number','autocomplete="off" oninput="suggest()"')}<div id="sugg" class="full" aria-live="polite"></div>${pick_('pr','Role',ROLES)}${pick_('pb','Batting',BATS)}${pick_('pw2','Bowling',BOWLS)}<button class="btn pri full">${ic(editId?'check':'plus')}${label}</button>${editId?`<button type="button" class="btn full" onclick="editId=null;render()">Cancel</button>`:''}</form>`;
 
 function viewLanding(){
-  return `<section class="hero"><div><span class="chip live" style="margin-bottom:14px">Live auction</span><h1>Build your dream squad, one bid at a time.</h1><p>Follow every bid in real time on your phone or laptop, or run the auction as the auctioneer.</p></div>
-    <div class="art" aria-hidden="true"><img src="/icon.svg" alt=""><div class="fl f1">${ic('gavel')}<span><small>Current bid</small><b>1,250</b></span></div><div class="fl f2"><span class="stampm">SOLD</span><span><small>to</small>Guntur Tigers</span></div></div></section>
-  <div class="enter">
-    <div class="card"><div class="ic">${ic('eye')}</div><h2>Watch the auction</h2><p class="sub">No account needed. Just tell us your name.</p>
-      <form onsubmit="event.preventDefault();enter()">${field('gn','Your name','text','e.g. Ravi Kumar')}<button class="btn pri block">${ic('chev')}Enter as guest</button></form></div>
-    <div class="card"><div class="ic">${ic('lock')}</div><h2>Auctioneer</h2><p class="sub">Manage seasons, teams, players and live bids.</p>
-      <form onsubmit="event.preventDefault();enter(true)"><label class="fld"><span>Admin password</span><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"></label><button class="btn block">${ic('shield')}Log in as admin</button></form></div>
+  const adm=MODE==='admin';
+  return `<div class="enter">${adm?'':`
+    <div class="card"><div class="ic">${ic('eye')}</div><h2>Watch the auction</h2><p class="sub">No account needed. Just tell us your name.</p><p class="mut small" style="margin:-8px 0 12px">Your name and viewing time are visible only to the auctioneer. Chat messages are public.</p>
+      <form onsubmit="event.preventDefault();enter()">${field('gn','Your name','text','e.g. Ravi Kumar')}<button class="btn pri block">${ic('chev')}Join live auction</button></form></div>`}${adm?`
+    <div class="card"><div class="ic">${ic('lock')}</div><h2>Auctioneer access</h2><p class="sub">Enter the auctioneer password to manage players, teams and live results.</p>
+      <form onsubmit="event.preventDefault();enter(true)"><label class="fld"><span>Admin password</span><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"></label><button class="btn pri block">${ic('shield')}Log in as admin</button></form></div>
+      <a class="alt" href="/watch">Watch live auction instead →</a></div>`:''}
   </div>`;
+}
+function seasonCard(s){
+  const lock=isLocked(s),id=esc(s.id);
+  const auc=s.auctionAt?`<span class="meta">${ic('gavel')}Auction ${fmtDT(s.auctionAt)}</span>`:'',mt=s.matches?`<span class="meta">${ic('cal')}Matches ${fmtDays(s.matches)}</span>`:'';
+  if(key&&schedId===s.id)return `<div class="card season editing"><h2>${ic('cal')}Schedule · ${esc(s.name)}</h2><form class="form" onsubmit="event.preventDefault();saveSched('${id}')">${schedFields('e',s)}<button class="btn pri">${ic('check')}Save schedule</button><button type="button" class="btn" onclick="schedId=null;render()">Cancel</button></form></div>`;
+  if(!key&&lock)return `<div class="card season locked" aria-label="${esc(s.name)} opens ${fmtDT(s.auctionAt)}"><div class="open"><span class="ic">${ic('lock')}</span><span style="min-width:0"><b>${esc(s.name)}</b><span class="meta">${ic('gavel')}Auction starts ${fmtDT(s.auctionAt)}</span>${mt}<span class="cd" data-cd="${s.openAt}">${cdTxt(s.openAt-Date.now())}</span></span></div></div>`;
+  const status=key?(lock?'<span class="chip waiting">Upcoming · hidden from guests</span>':s.auctionAt?'<span class="chip sold">Open to guests</span>':'<span class="chip">No auction time · open to guests</span>'):'<span class="chip live">Live</span>';
+  return `<div class="card season"><button class="open" onclick="open_('${id}')"><span class="ic">${ic('trophy')}</span><span style="min-width:0"><b>${esc(s.name)}</b>${auc}${mt}<span class="meta">${status}</span></span><span class="go">${ic('chev')}</span></button>${key?`<div class="sacts"><button class="btn icon ghost" onclick="schedId='${id}';render()" title="Schedule" aria-label="Schedule ${esc(s.name)}">${ic('cal')}</button><button class="btn icon ghost danger" onclick="delSeason('${id}')" title="Delete season" aria-label="Delete season ${esc(s.name)}">${ic('trash')}</button></div>`:''}</div>`;
 }
 function viewSeasons(){
   return `<div class="ph"><div><h1>${key?'Seasons':'Welcome, '+esc(guest)}</h1><p>${key?'Open a season to run its auction.':'Choose a season to watch live.'}</p></div></div>
-  ${seasons.length?`<div class="grid">${seasons.map(s=>`<div class="card season"><button class="open" onclick="open_('${esc(s.id)}')"><span class="ic">${ic('trophy')}</span><span style="min-width:0"><b>${esc(s.name)}</b><span class="mut small">${key?'Manage auction':'Watch live'}</span></span><span class="go">${ic('chev')}</span></button>${key?`<button class="btn icon ghost danger" onclick="delSeason('${esc(s.id)}')" title="Delete season" aria-label="Delete season ${esc(s.name)}">${ic('trash')}</button>`:''}</div>`).join('')}</div>`
+  ${seasons.length?`<div class="grid">${seasons.map(seasonCard).join('')}</div>`
   :`<div class="card empty"><div class="ill">${ic('cal')}</div><h3>No seasons yet</h3><p>${key?'Create your first season below.':'Check back when the auctioneer has set one up.'}</p></div>`}
-  ${key?`<div class="card" style="margin-top:14px"><h2>${ic('plus')}New season</h2><p class="sub">Each season keeps its own teams, players and results.</p><form class="form" onsubmit="event.preventDefault();addSeason()">${field('sn','Season name','text','e.g. Summer League 2027')}<button class="btn pri">${ic('plus')}Create season</button></form></div>`:''}`;
+  ${key?`<div class="card" style="margin-top:14px"><h2>${ic('plus')}New season</h2><p class="sub">Each season keeps its own teams, players and results.</p><form class="form" onsubmit="event.preventDefault();addSeason()">${field('sn','Season name','text','e.g. Summer League 2027')}${schedFields('n')}<p class="mut small full" style="margin:0">Guests can open the season from the auction time. Leave it empty to open it straight away.</p><button class="btn pri full">${ic('plus')}Create season</button></form></div>`:''}`;
+}
+async function loadTours(){try{const r=await api('tournaments');if(!r.ok)throw Error();tours=await r.json()}catch(e){tours=tours||[];fail()}render()}
+function editResult(id){rid=id;render();const el=$('rw');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus()}}
+async function saveResult(id){
+  const opt=v=>v===''?null:+v,body={winner:+val('rw'),runnerUp:opt(val('rr')),mvp:opt(val('rm')),note:val('rn'),date:val('rd')};
+  if(body.runnerUp===body.winner)return say('The runner-up must be a different team.',1);
+  try{const r=await api('seasons/'+id+'/result','PUT',body);if(!r.ok)return say('Result not saved.',1);
+    rid=null;await loadTours();const t=tours.find(x=>x.id===id);say(`🏆 ${t?t.teams[body.winner]?.name:''} are the champions!`);play('sold')}catch(e){fail()}
+}
+async function clearResult(id){
+  if(!confirm('Remove the recorded result for this season?'))return;
+  try{if(!(await api('seasons/'+id+'/result','PUT',{winner:null})).ok)return say('Result not removed.',1);rid=null;await loadTours();say('Result removed.')}catch(e){fail()}
+}
+const trophy=(cls='')=>`<svg class="trophy ${cls}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#e29e00"/></linearGradient></defs><path d="M18 12H9v4a9 9 0 0 0 9 9M46 12h9v4a9 9 0 0 1-9 9" fill="none" stroke="#e29e00" stroke-width="3.5" stroke-linecap="round"/><path d="M18 7h28v13a14 14 0 0 1-28 0z" fill="url(#tg)"/><rect x="29" y="33" width="6" height="10" fill="#e29e00"/><rect x="20" y="42" width="24" height="6" rx="2" fill="url(#tg)"/><rect x="15" y="48" width="34" height="9" rx="2.5" fill="#0b6b47"/><path d="m32 12 2.1 4.2 4.6.7-3.3 3.2.8 4.6-4.2-2.2-4.2 2.2.8-4.6-3.3-3.2 4.6-.7z" fill="#fff" opacity=".9"/></svg>`;
+const fmtDate=d=>d?new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+function resultForm(t){
+  const r=t.result||{},o=(list,cur,none)=>(none?`<option value="">${none}</option>`:'')+list.map(([v,l])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('');
+  const teams=t.teams.map((x,i)=>[i,x.name]),players=t.players.map(p=>[p.id,`${p.name} (${t.teams[p.team]?.name||''})`]);
+  return `<form class="form rform" onsubmit="event.preventDefault();saveResult('${esc(t.id)}')">
+    <label class="fld"><span>Champion</span><select id="rw">${o(teams,r.winner??0)}</select></label>
+    <label class="fld"><span>Runner-up</span><select id="rr">${o(teams,r.runnerUp??null,'Not recorded')}</select></label>
+    <label class="fld"><span>Player of the tournament</span><select id="rm">${o(players,r.mvp??null,'Not recorded')}</select></label>
+    <label class="fld"><span>Final date</span><input id="rd" type="date" value="${esc(r.date||'')}"></label>
+    <label class="fld full"><span>Result</span><input id="rn" maxlength="120" placeholder="e.g. Won the final by 24 runs" value="${esc(r.note||'')}"></label>
+    <button class="btn gold">${ic('trophy')}Save result</button><button type="button" class="btn" onclick="rid=null;render()">Cancel</button>
+    ${t.result?`<button type="button" class="btn ghost danger full" onclick="clearResult('${esc(t.id)}')">${ic('trash')}Remove result</button>`:''}</form>`;
+}
+function viewTournaments(){
+  if(!tours)return `<div class="card empty"><div class="ill">${ic('trophy')}</div><h3>Loading tournaments…</h3></div>`;
+  const won=tours.filter(t=>t.result&&t.teams[t.result.winner]),titles={};
+  won.forEach(t=>{const n=t.teams[t.result.winner].name;titles[n]=(titles[n]||0)+1});
+  const board=Object.entries(titles).sort((a,b)=>b[1]-a[1]);
+  const head=`<div class="ph"><div><h1>Tournaments</h1><p>Champions of every season${won.length?` · ${won.length} trophy${won.length>1?' winners':' winner'} so far`:''}.</p></div></div>
+    ${board.length?`<div class="card titles"><h2>${ic('trophy')}Most titles</h2><div class="tchips">${board.map(([n,c],i)=>`<span class="tchip${i===0?' top':''}"><b>${esc(n)}</b><span>${c} title${c>1?'s':''}</span></span>`).join('')}</div></div>`:''}`;
+  if(!tours.length)return head+`<div class="card empty"><div class="ill">${ic('trophy')}</div><h3>No seasons yet</h3><p>Trophies appear here once seasons are played.</p></div>`;
+  return head+`<div class="tours">${tours.map(t=>{
+    const r=t.result,w=r&&t.teams[r.winner],ru=r&&r.runnerUp!=null&&t.teams[r.runnerUp],mvp=r&&r.mvp!=null&&t.players.find(p=>p.id===r.mvp);
+    const sq=w?t.players.filter(p=>p.team===r.winner):[];
+    if(rid===t.id)return `<div class="card tour"><div class="tour-h"><span class="mut small">${esc(t.name)}</span><h2>${ic('trophy')}${r?'Edit result':'Record the winner'}</h2></div>${resultForm(t)}</div>`;
+    if(!w)return `<div class="card tour pending"><div class="tour-top">${trophy('dim')}<div style="min-width:0"><span class="lbl">${esc(t.name)}</span><h3>Trophy not awarded yet</h3><p class="mut small">${t.teams.length} teams · ${t.players.length} of ${t.total} players sold</p></div></div>
+      ${key?`<div class="tour-f"><button class="btn gold" onclick="editResult('${esc(t.id)}')" ${t.teams.length?'':'disabled title="Add teams first"'}>${ic('trophy')}Record winner</button></div>`:''}</div>`;
+    return `<div class="card tour champ" style="--tc:${hue(r.winner)}"><div class="tour-top">${trophy()}<div style="min-width:0"><span class="lbl">${esc(t.name)} · Champions</span><h3>${esc(w.name)}</h3><p class="mut small">Captain ${esc(w.captain)}</p></div></div>
+      <div class="tour-b">${[ru&&['Runner-up',esc(ru.name)],mvp&&['Player of the tournament',`${esc(mvp.name)} <span class="mut small">(${esc(t.teams[mvp.team]?.name||'')})</span>`],r.note&&['Result',esc(r.note)],r.date&&['Final',fmtDate(r.date)]].filter(Boolean).map(([k,v])=>`<div class="kvrow"><span>${k}</span><b>${v}</b></div>`).join('')}
+      ${sq.length?`<details class="csq"><summary>Champion squad · ${sq.length} player${sq.length>1?'s':''}</summary><ul class="roster">${sq.map(p=>`<li><span><b>${esc(p.name)}</b><span class="mut small" style="display:block">${esc(p.role)}</span></span><span class="pr">${num(p.price)}</span></li>`).join('')}</ul></details>`:''}</div>
+      ${key?`<div class="tour-f"><button class="btn sm" onclick="editResult('${esc(t.id)}')">${ic('edit')}Edit result</button></div>`:''}</div>`}).join('')}</div>`;
 }
 function viewMaster(){
   if(!master)return `<div class="card empty"><div class="ill">${ic('users')}</div><h3>Loading master list…</h3></div>`;
@@ -565,7 +760,8 @@ function viewMaster(){
 function viewAuction(){
   const sold=S.players.filter(p=>p.status==='sold'),unsold=S.players.filter(p=>p.status==='unsold').length;
   const waiting=S.players.length-sold.length-unsold-(S.cur!=null?1:0),spent=sold.reduce((a,p)=>a+p.price,0);
-  const stats=`<div class="stats">${[['Sold',sold.length],['Waiting',Math.max(0,waiting)],['Unsold',unsold],['Points spent',num(spent)]].map(([l,v])=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const vcs=schedBar()+(key?'':`<div class="vcs" id="vc">${vcHtml()}</div>`);
+  const stats=vcs+`<div class="stats">${[['Sold',sold.length],['Waiting',Math.max(0,waiting)],['Unsold',unsold],['Points spent',num(spent)]].map(([l,v])=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
   const recent=sold.slice(-5).reverse();
   const recentCard=recent.length?`<div class="card recent"><h2>${ic('trophy')}Latest sales</h2><ul style="margin-top:8px">${recent.map(p=>`<li>${av(S.teams[p.team]?.name,p.team)}<span><b>${esc(p.name)}</b><span class="mut small" style="display:block">${esc(S.teams[p.team]?.name)}</span></span><span class="pr">${num(p.price)}</span></li>`).join('')}</ul></div>`:'';
   const p=player();
@@ -586,7 +782,7 @@ function viewAuction(){
 }
 function viewSquads(){
   if(!S.teams.length)return `<div class="card empty"><div class="ill">${ic('users')}</div><h3>No teams yet</h3><p>${key?'Add teams in the Teams tab.':'Teams will appear once the auctioneer adds them.'}</p></div>`;
-  return `<div class="grid">${S.teams.map((t,i)=>{const sq=squad(i);return `<div class="card team" style="--tc:${hue(i)}"><div class="hd">${av(t.name,i)}<div style="min-width:0"><b>${esc(t.name)}</b><span class="mut small">Captain ${esc(t.captain)}</span></div></div>
+  return `<div class="grid">${S.teams.map((t,i)=>{const sq=squad(i);return `<div class="card team${R&&R.winner===i?' won':''}" style="--tc:${hue(i)}"><div class="hd">${av(t.name,i)}<div style="min-width:0;flex:1"><b>${esc(t.name)}</b><span class="mut small">Captain ${esc(t.captain)}</span></div>${R&&R.winner===i?`<span class="chip champ">${ic('trophy')}Champion</span>`:R&&R.runnerUp===i?'<span class="chip">Runner-up</span>':''}</div>
     <div class="bd"><div class="kv"><div><b>${sq.length}/${t.size}</b><span>Players</span></div><div><b>${num(left(i))}</b><span>Points left</span></div><div><b>${num(maxFor(i))}</b><span>Max bid</span></div></div>
     <div class="meter"><i style="width:${pct(t.purse-left(i),t.purse)}%"></i></div><div class="mut small" style="margin-top:4px">${num(t.purse-left(i))} of ${num(t.purse)} points spent</div>
     ${sq.length?`<ul class="roster">${sq.map(p=>`<li><span><b>${esc(p.name)}</b><span class="mut small" style="display:block">${esc(p.role)}</span></span><span class="pr">${num(p.price)}</span></li>`).join('')}</ul>`:'<p class="mut small" style="margin:12px 0 0">No players bought yet.</p>'}</div>
@@ -622,24 +818,43 @@ function render(){
   $('sub').textContent=sn?sn.name:'Live bidding for your league';
   $('acts').innerHTML=(inSeason?`<button class="btn sm ghost" onclick="home()">${ic('back')}<span class="hide-m">Seasons</span></button><button class="btn sm ghost snd${snd?' on':''}" onclick="toggleSound()" aria-pressed="${snd}" title="Sound for sold and unsold">${ic(snd?'vol':'mute')}<span class="hide-m">Sound ${snd?'on':'off'}</span></button>`:'')
     +(key||guest?`<span class="who"><span><span class="tag">${key?'Admin':'Guest'}</span> <span class="nm">${key?'':esc(guest)}</span></span><button class="btn icon ghost" onclick="logout()" title="Log out" aria-label="Log out">${ic('out')}</button></span>`:'');
-  const homeTabs=key&&!sid;
-  const tabs=homeTabs?[['seasons','Seasons','trophy'],['master','Master list','users']]:key?[['auction','Auction','gavel'],['squads','Squads','users'],['teams','Teams','shield'],['players','Players','user']]:[['auction','Auction','gavel'],['squads','Squads','users']];
-  const cur=homeTabs?hv:tab,go=homeTabs?'setHome':'setTab';
-  const showTabs=homeTabs||(inSeason&&S);
-  const nav=cls=>`<nav class="tabs ${cls}" role="tablist">${tabs.map(([t,l,i])=>`<button class="tab" role="tab" aria-selected="${t===cur}" onclick="${go}('${t}')">${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
+  renderTabs();
+  if(!key&&!guest)return v.innerHTML=viewLanding();
+  if(!sid){v.innerHTML=key&&hv==='master'?viewMaster():key&&hv==='tournaments'?viewTournaments():viewSeasons();if($('mlist'))filterRows('#mlist tbody tr',mq,'','mnone');return}
+  if(!S)return v.innerHTML=`<div class="card empty"><div class="ill">${ic('ball')}</div><h3>Loading season…</h3></div>`;
+  if(tab!=='auction')lastBid=null;
+  v.innerHTML=tab==='auction'?viewAuction():tab==='squads'?viewSquads():tab==='chat'?viewChat():tab==='viewers'?viewViewers():tab==='teams'?viewTeams():viewPlayers();
+  renderChat(true);
+  if(tab==='players'&&S.players.length){filterPlayers();if($('alist'))filterRows('#alist .pick',aq,'','anone')}
+}
+function renderTabs(){
+  const inSeason=!!(sid&&(key||guest)),homeTabs=key&&!sid;
+  const tabs=homeTabs?[['seasons','Seasons','cal'],['tournaments','Tournaments','trophy'],['master','Master list','users']]
+    :key?[['auction','Auction','gavel'],['squads','Squads','users'],['teams','Teams','shield'],['players','Players','user'],['viewers','Viewers','eye']]
+    :[['auction','Auction','gavel'],['squads','Squads','users'],['chat','Chat','chat']];
+  const cur=homeTabs?hv:tab,go=homeTabs?'setHome':'setTab',showTabs=homeTabs||(inSeason&&S);
+  const nav=cls=>`<nav class="tabs ${cls}" role="tablist">${tabs.map(([t,l,i])=>`<button class="tab" role="tab" aria-selected="${t===cur}" onclick="${go}('${t}')">${ic(i)}<span>${l}</span>${!homeTabs&&t===chatTab()&&unread?`<span class="bdg" aria-label="${unread} new messages">${unread>99?'99+':unread}</span>`:''}</button>`).join('')}</nav>`;
   $('tabsTop').hidden=!showTabs;$('tabsTop').innerHTML=showTabs?nav(''):'';
   $('tabsBottom').innerHTML=showTabs?nav('bottom'):'';
   document.body.classList.toggle('hasnav',!!showTabs);
-  if(!key&&!guest)return v.innerHTML=viewLanding();
-  if(!sid){v.innerHTML=key&&hv==='master'?viewMaster():viewSeasons();if($('mlist'))filterRows('#mlist tbody tr',mq,'','mnone');return}
-  if(!S)return v.innerHTML=`<div class="card empty"><div class="ill">${ic('ball')}</div><h3>Loading season…</h3></div>`;
-  if(tab!=='auction')lastBid=null;
-  v.innerHTML=tab==='auction'?viewAuction():tab==='squads'?viewSquads():tab==='teams'?viewTeams():viewPlayers();
-  if(tab==='players'&&S.players.length){filterPlayers();if($('alist'))filterRows('#alist .pick',aq,'','anone')}
 }
 render();
-const poll=()=>{if(sid&&!busy&&!document.hidden)load().catch(()=>{})};
-setInterval(poll,3000);document.addEventListener('visibilitychange',poll);
+const poll=()=>{
+  if(!sid||document.hidden)return;tick++;
+  if(!busy)load().catch(()=>{});
+  pollChat(tick%7===0);
+  if(tick%5===1)presence();
+  if(key&&tab==='viewers'&&tick%3===0)loadViewers();
+};
+setInterval(poll,3000);
+setInterval(()=>{
+  document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=cdTxt(+e.dataset.cd-Date.now()));
+  const due=seasons.filter(s=>s.openAt&&!s.opened&&Date.now()>=s.openAt);
+  if(!due.length)return;due.forEach(s=>s.opened=true);
+  refreshSeasons().then(()=>{if(!['INPUT','SELECT'].includes(document.activeElement.tagName))render();if(!key&&!sid){say(`${due.map(s=>s.name).join(', ')} ${due.length>1?'are':'is'} live now!`);play('sold')}}).catch(()=>{});
+},1000);
+// pick up new seasons and schedule changes while on the season list
+setInterval(()=>{if(!sid&&(key||guest)&&!document.hidden&&!schedId&&!['INPUT','SELECT'].includes(document.activeElement.tagName))refreshSeasons().then(render).catch(()=>{})},30000);document.addEventListener('visibilitychange',poll);
 </script>
 </body>
 </html>

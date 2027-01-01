@@ -14,6 +14,13 @@ const wrap = fn => (req, res, next) => fn(req, res).catch(next);
 
 const ROLES = ['Batsman', 'Bowler', 'All-rounder', 'Wicketkeeper'], BATS = ['Right hand', 'Left hand'], BOWLS = ['None', 'Right arm', 'Left arm'];
 const str = v => String(v ?? '').trim().slice(0, 80);
+// season schedule: auction start (any ISO time) and match days (one date, or a first and last date)
+const dayOk = v => /^\d{4}-\d{2}-\d{2}$/.test(v);
+const cleanSchedule = b => {
+  const at = b.auctionAt ? new Date(b.auctionAt) : null, from = b.matchFrom || null, to = b.matchTo || from;
+  if ((at && isNaN(at)) || (from && (!dayOk(from) || !dayOk(to) || to < from)) || (!from && b.matchTo)) return null;
+  return { auctionAt: at, matches: from ? { from, to } : null };
+};
 const pickOf = (list, v) => list.find(x => x.toLowerCase() === str(v).toLowerCase()) || list[0];
 // master-list player from untrusted input; null when required fields are missing
 const cleanPlayer = b => {
@@ -25,12 +32,36 @@ async function main() {
   const client = await MongoClient.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
   const db = client.db(MONGODB_DB), col = db.collection('seasons'), master = db.collection('players');
   await master.createIndex({ mobile: 1 }, { unique: true });
+  // viewers and chat expire on their own: viewers after 24h without a visit, messages after 7 days
+  const viewers = db.collection('viewers'), chat = db.collection('chat');
+  await viewers.createIndex({ season: 1, lastSeen: -1 });
+  await viewers.createIndex({ lastSeen: 1 }, { expireAfterSeconds: 86400 });
+  await chat.createIndex({ season: 1, at: -1 });
+  await chat.createIndex({ at: 1 }, { expireAfterSeconds: 7 * 86400 });
+  const LIVE_MS = 40000, lastPost = new Map();
+  const counts = async season => {
+    const [live, total, s] = await Promise.all([
+      viewers.countDocuments({ season, lastSeen: { $gt: new Date(Date.now() - LIVE_MS) } }),
+      viewers.countDocuments({ season }),
+      col.findOne({ _id: season }, { projection: { peak: 1 } }),
+    ]);
+    return { live, total, peak: Math.max(s?.peak || 0, live) };
+  };
+  // guests can only reach a season once its auction time has come; 404 missing, 403 not open yet, 0 ok
+  const access = async (id, req) => {
+    const s = await col.findOne({ _id: id }, { projection: { auctionAt: 1 } });
+    return !s ? 404 : !isAdmin(req) && s.auctionAt && s.auctionAt > new Date() ? 403 : 0;
+  };
+  const vidOk = v => /^[a-z0-9]{8,40}$/i.test(String(v || ''));
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // Render terminates HTTPS in front of the app
   app.use(express.json({ limit: '2mb' }));
   // index.html is never cached so a new deploy shows up on the next page load
-  app.use(express.static('public', { setHeaders: (res, path) => path.endsWith('.html') && res.set('Cache-Control', 'no-cache') }));
+  // one page, two entry points: /watch for guests (the link to share) and /admin for the auctioneer
+  app.get('/', (req, res) => res.redirect('/watch'));
+  app.get(['/watch', '/admin'], (req, res) => res.set('Cache-Control', 'no-cache').sendFile('index.html', { root: 'public' }));
+  app.use(express.static('public', { index: false }));
 
   app.get('/healthz', wrap(async (req, res) => {
     await db.command({ ping: 1 });
@@ -38,23 +69,96 @@ async function main() {
   }));
   app.post('/api/login', admin, (req, res) => res.sendStatus(204));
   app.get('/api/seasons', wrap(async (req, res) => {
-    const list = await col.find({}, { projection: { name: 1 } }).toArray();
-    res.json(list.map(s => ({ id: s._id, name: s.name })));
+    const list = await col.find({}, { projection: { name: 1, auctionAt: 1, matches: 1 } }).toArray(), now = Date.now();
+    res.json(list.map(s => ({
+      id: s._id, name: s.name, auctionAt: s.auctionAt || null, matches: s.matches || null,
+      open: !s.auctionAt || +s.auctionAt <= now, startsIn: s.auctionAt ? Math.max(0, s.auctionAt - now) : 0,
+    })));
   }));
   app.post('/api/seasons', admin, wrap(async (req, res) => {
-    const name = String(req.body.name || '').trim();
-    if (!name) return res.sendStatus(400);
+    const name = String(req.body.name || '').trim(), sched = cleanSchedule(req.body);
+    if (!name || !sched) return res.sendStatus(400);
     const _id = randomUUID();
-    await col.insertOne({ _id, name, version: 1, state: { teams: [], players: [], cur: null, bid: 0, lead: null } });
+    await col.insertOne({ _id, name, ...sched, version: 1, state: { teams: [], players: [], cur: null, bid: 0, lead: null } });
     res.json({ id: _id });
+  }));
+  app.put('/api/seasons/:id/schedule', admin, wrap(async (req, res) => {
+    const sched = cleanSchedule(req.body);
+    if (!sched) return res.sendStatus(400);
+    const r = await col.updateOne({ _id: req.params.id }, { $set: sched });
+    res.sendStatus(r.matchedCount ? 204 : 404);
   }));
   app.get('/api/seasons/:id', wrap(async (req, res) => {
     const s = await col.findOne({ _id: req.params.id });
     if (!s) return res.sendStatus(404);
+    if (!isAdmin(req) && s.auctionAt && s.auctionAt > new Date()) return res.status(403).json({ auctionAt: s.auctionAt });
     if (!isAdmin(req)) s.state.players.forEach(p => delete p.mobile); // guests never receive numbers
-    res.json({ state: s.state, version: s.version });
+    res.json({ state: s.state, version: s.version, result: s.result || null });
+  }));
+  // trophy results live outside the auction state so recording them never clashes with live bidding
+  app.get('/api/tournaments', wrap(async (req, res) => {
+    const list = await col.find({}, { projection: { name: 1, result: 1, 'state.teams': 1, 'state.players': 1 } }).toArray();
+    res.json(list.reverse().map(s => ({
+      id: s._id, name: s.name, result: s.result || null, total: s.state.players.length,
+      teams: s.state.teams.map(({ name, captain }) => ({ name, captain })),
+      players: s.state.players.filter(p => p.status === 'sold').map(({ id, name, role, team, price }) => ({ id, name, role, team, price })),
+    })));
+  }));
+  app.put('/api/seasons/:id/result', admin, wrap(async (req, res) => {
+    const s = await col.findOne({ _id: req.params.id }, { projection: { 'state.teams': 1, 'state.players': 1 } });
+    if (!s) return res.sendStatus(404);
+    const { winner, runnerUp = null, mvp = null, note, date } = req.body || {};
+    if (winner === null) { await col.updateOne({ _id: s._id }, { $unset: { result: 1 } }); return res.sendStatus(204); }
+    const team = v => Number.isInteger(v) && v >= 0 && v < s.state.teams.length;
+    if (!team(winner) || (runnerUp !== null && (!team(runnerUp) || runnerUp === winner)) || (mvp !== null && !s.state.players.some(p => p.id === mvp))) return res.sendStatus(400);
+    const result = { winner, runnerUp, mvp, note: String(note ?? '').trim().slice(0, 120), date: /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : '' };
+    await col.updateOne({ _id: s._id }, { $set: { result } });
+    res.sendStatus(204);
+  }));
+  // viewers: guests check in every few seconds; only the auctioneer sees who they are
+  app.post('/api/seasons/:id/presence', wrap(async (req, res) => {
+    const season = req.params.id, { vid } = req.body || {}, name = str(req.body?.name).slice(0, 40);
+    if (!vidOk(vid) || !name) return res.sendStatus(400);
+    const no = await access(season, req);
+    if (no) return res.sendStatus(no);
+    const now = new Date();
+    await viewers.updateOne({ _id: season + ':' + vid }, { $set: { season, name, lastSeen: now }, $setOnInsert: { firstSeen: now } }, { upsert: true });
+    const c = await counts(season);
+    await col.updateOne({ _id: season }, { $max: { peak: c.live } });
+    res.json(c);
+  }));
+  app.get('/api/seasons/:id/viewers', admin, wrap(async (req, res) => {
+    const season = req.params.id, since = Date.now() - LIVE_MS;
+    const list = await viewers.find({ season }).sort({ lastSeen: -1 }).limit(500).toArray();
+    res.json({ ...(await counts(season)), list: list.map(v => ({ name: v.name, firstSeen: v.firstSeen, lastSeen: v.lastSeen, live: +v.lastSeen > since })) });
+  }));
+  // chat: public to everyone watching the season, latest 100 messages
+  app.get('/api/seasons/:id/chat', wrap(async (req, res) => {
+    const no = await access(req.params.id, req);
+    if (no) return res.sendStatus(no);
+    const after = new Date(+req.query.after || 0);
+    const list = await chat.find({ season: req.params.id, at: { $gt: after } }).sort({ at: -1 }).limit(100).toArray();
+    res.json(list.reverse().map(m => ({ id: m._id, name: m.name, text: m.text, at: +m.at, admin: !!m.admin, vid: m.admin ? '' : m.vid })));
+  }));
+  app.post('/api/seasons/:id/chat', wrap(async (req, res) => {
+    const season = req.params.id, a = isAdmin(req), { vid } = req.body || {};
+    const text = String(req.body?.text ?? '').trim().slice(0, 240), name = a ? 'Auctioneer' : str(req.body?.name).slice(0, 40);
+    if (!text || !name || (!a && !vidOk(vid))) return res.sendStatus(400);
+    const no = await access(season, req);
+    if (no) return res.sendStatus(no);
+    const who = a ? 'admin' : vid, t = Date.now();
+    if (t - (lastPost.get(who) || 0) < 1500) return res.sendStatus(429); // one message every 1.5s per viewer
+    lastPost.set(who, t);
+    if (lastPost.size > 5000) lastPost.clear();
+    await chat.insertOne({ _id: randomUUID(), season, name, text, at: new Date(t), admin: a, vid: a ? null : vid });
+    res.sendStatus(201);
+  }));
+  app.delete('/api/chat/:mid', admin, wrap(async (req, res) => {
+    await chat.deleteOne({ _id: req.params.mid });
+    res.sendStatus(204);
   }));
   app.delete('/api/seasons/:id', admin, wrap(async (req, res) => {
+    await Promise.all([viewers.deleteMany({ season: req.params.id }), chat.deleteMany({ season: req.params.id })]);
     const r = await col.deleteOne({ _id: req.params.id });
     res.sendStatus(r.deletedCount ? 204 : 404);
   }));

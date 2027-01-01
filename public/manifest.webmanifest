@@ -1,7 +1,7 @@
 {
   "name": "Cricket Player Auction",
   "short_name": "Auction",
-  "start_url": "/",
+  "start_url": "/watch",
   "display": "standalone",
   "background_color": "#f6faf7",
   "theme_color": "#0b6b47",

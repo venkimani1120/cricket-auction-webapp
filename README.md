@@ -1,6 +1,11 @@
 # cricket-auction-webapp
 Cricket Player Auction web app: Node/Express + MongoDB, works on phones and laptops.
 
+## Pages
+- `/watch`: the guest page, which is the link to share. Viewers join with their name and watch the live auction, the squads and the chat.
+- `/admin`: the auctioneer's page, behind the admin password. It has the seasons, master list, tournaments, teams, players, bidding and viewers.
+- `/` redirects to `/watch`.
+
 ## Features
 - **Master list** (admin): add players once, or import them from Excel (download the template). A mobile number can be registered only once. While you type a name or number, matching players already on the list are shown, so nobody gets added twice.
 - **Seasons**: pick players from the master list to put them into a season's auction, and remove any player who hasn't been sold yet. Teams, bids and results are kept per season.
