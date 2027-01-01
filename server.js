@@ -1,14 +1,13 @@
 const express = require('express');
-const { randomUUID, timingSafeEqual } = require('crypto');
+const { randomUUID, randomBytes, createHash, timingSafeEqual } = require('crypto');
 const { MongoClient } = require('mongodb');
 const { MONGODB_URI, ADMIN_PASSWORD, MONGODB_DB = 'cricket_auction', PORT = 3000 } = process.env;
 if (!MONGODB_URI || !ADMIN_PASSWORD) throw new Error('Set MONGODB_URI and ADMIN_PASSWORD');
 
 const adminKey = Buffer.from(encodeURIComponent(ADMIN_PASSWORD));
-const isAdmin = req => {
-  const k = Buffer.from(req.get('x-key') || '');
-  return k.length === adminKey.length && timingSafeEqual(k, adminKey);
-};
+const passwordOk = v => { const k = Buffer.from(String(v || '')); return k.length === adminKey.length && timingSafeEqual(k, adminKey); };
+// admin = a valid session token (x-token) from /api/login, or the password itself (x-key, for scripts and tests)
+const isAdmin = req => !!req.admin;
 const admin = (req, res, next) => isAdmin(req) ? next() : res.sendStatus(401);
 const wrap = fn => (req, res, next) => fn(req, res).catch(next);
 
@@ -57,6 +56,23 @@ async function main() {
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // Render terminates HTTPS in front of the app
   app.use(express.json({ limit: '2mb' }));
+  // admin sessions: token hash stored with an expiry that only real activity extends (polling does not)
+  const SESSION_MS = 60 * 60e3, sessions = db.collection('sessions'), known = new Map();
+  await sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+  const hash = t => createHash('sha256').update(String(t)).digest('hex');
+  const tokenOk = async t => {
+    if (!t) return false;
+    const h = hash(t), now = Date.now();
+    if ((known.get(h) || 0) > now) return true;
+    const s = await sessions.findOne({ _id: h });
+    if (!s || +s.expiresAt <= now) return known.delete(h), false;
+    known.set(h, +s.expiresAt);
+    return true;
+  };
+  app.use('/api', (req, res, next) => {
+    if (passwordOk(req.get('x-key'))) { req.admin = true; return next(); }
+    tokenOk(req.get('x-token')).then(ok => { req.admin = ok; next(); }, next);
+  });
   // index.html is never cached so a new deploy shows up on the next page load
   // one page, two entry points: /watch for guests (the link to share) and /admin for the auctioneer
   app.get('/', (req, res) => res.redirect('/watch'));
@@ -67,7 +83,33 @@ async function main() {
     await db.command({ ping: 1 });
     res.send('ok');
   }));
-  app.post('/api/login', admin, (req, res) => res.sendStatus(204));
+  const fails = new Map(); // ip -> [count, first failure time]
+  app.post('/api/login', wrap(async (req, res) => {
+    const f = fails.get(req.ip), now = Date.now();
+    if (f && f[0] >= 10 && now - f[1] < 15 * 60e3) return res.sendStatus(429); // 10 wrong tries per 15 minutes
+    if (!passwordOk(encodeURIComponent(String(req.body?.password ?? '')))) {
+      fails.set(req.ip, f && now - f[1] < 15 * 60e3 ? [f[0] + 1, f[1]] : [1, now]);
+      if (fails.size > 5000) fails.clear();
+      return res.sendStatus(401);
+    }
+    fails.delete(req.ip);
+    const token = randomBytes(32).toString('base64url'), expiresAt = new Date(now + SESSION_MS);
+    await sessions.insertOne({ _id: hash(token), expiresAt });
+    known.set(hash(token), +expiresAt);
+    res.json({ token, expiresAt });
+  }));
+  app.get('/api/session', admin, (req, res) => res.sendStatus(204)); // check only, does not extend
+  // the page calls this when the admin is actually using it, keeping the session alive
+  app.post('/api/session/touch', admin, wrap(async (req, res) => {
+    const t = req.get('x-token');
+    if (t) { const expiresAt = new Date(Date.now() + SESSION_MS); await sessions.updateOne({ _id: hash(t) }, { $set: { expiresAt } }); known.set(hash(t), +expiresAt); }
+    res.sendStatus(204);
+  }));
+  app.post('/api/logout', wrap(async (req, res) => {
+    const t = req.get('x-token');
+    if (t) { known.delete(hash(t)); await sessions.deleteOne({ _id: hash(t) }); }
+    res.sendStatus(204);
+  }));
   app.get('/api/seasons', wrap(async (req, res) => {
     const list = await col.find({}, { projection: { name: 1, auctionAt: 1, matches: 1 } }).toArray(), now = Date.now();
     res.json(list.map(s => ({

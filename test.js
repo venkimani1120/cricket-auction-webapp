@@ -14,6 +14,15 @@ const call = (path, method = 'GET', body, admin = true) => fetch(base + path, {
     try { await call('seasons'); break; } catch (e) { if (i > 50) throw e; await new Promise(r => setTimeout(r, 200)); }
   }
   assert.strictEqual((await call('seasons', 'POST', { name: 'x' }, false)).status, 401);
+  // admin sessions: password -> token, token works, logout kills it
+  assert.strictEqual((await call('login', 'POST', { password: 'wrong' }, false)).status, 401);
+  const { token } = await (await call('login', 'POST', { password: process.env.ADMIN_PASSWORD }, false)).json();
+  const withToken = (path, method = 'GET') => fetch(base + path, { method, headers: { 'x-token': token } });
+  assert.strictEqual((await withToken('players')).status, 200);
+  assert.strictEqual((await withToken('session/touch', 'POST')).status, 204);
+  assert.strictEqual((await withToken('session')).status, 204);
+  assert.strictEqual((await withToken('logout', 'POST')).status, 204);
+  assert.strictEqual((await withToken('players')).status, 401);
   // routes: / goes to the guest page, both pages serve the app
   const root = await fetch('http://localhost:3999/', { redirect: 'manual' });
   assert.deepStrictEqual([root.status, root.headers.get('location')], [302, '/watch']);

@@ -244,6 +244,17 @@ td.c-st{width:1%;white-space:nowrap}
 .seg button:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:1px}
 .info{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.9rem;box-shadow:var(--shadow)}
 .info.warn{background:var(--amber-soft);border-color:#f1d27a}
+/* randomizer */
+.pickrole{display:flex;flex-direction:column;align-items:center;gap:8px;margin:16px 0 4px}.pickrole .filters{justify-content:center}
+#spin{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:24px;background:rgba(15,31,24,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .2s}
+#spin .in{background:#fff;border-radius:24px;padding:28px clamp(20px,5vw,44px);box-shadow:var(--shadow-lg);width:min(100%,460px);text-align:center}
+#spin .lbl{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--mut);margin-bottom:14px}
+.spin-card{display:flex;align-items:center;gap:16px;text-align:left;padding:16px;border-radius:16px;border:2px dashed var(--line);background:var(--surface-2);min-height:104px}
+.spin-card .av{width:64px;height:64px;font-size:1.3rem}.spin-card h2{font-size:1.35rem;overflow-wrap:anywhere}.spin-card p{margin:4px 0 0;color:var(--mut)}
+.spin-card.final{border:2px solid var(--gold);background:#fffaeb;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+#spin .in>p{margin:12px 0 0}
+/* inactivity warning */
+#idle{position:fixed;left:50%;transform:translateX(-50%);top:calc(76px + env(safe-area-inset-top));z-index:70;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:10px 12px 10px 16px;border-radius:14px;background:#fffaeb;border:1px solid #f1d27a;box-shadow:var(--shadow-lg);font-weight:600;font-size:.9rem}
 /* toast + sold overlay */
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:var(--shadow-lg);transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:var(--red);color:#fff}
@@ -297,7 +308,9 @@ td.c-st{width:1%;white-space:nowrap}
 <main class="wrap page" id="view"></main>
 <div id="tabsBottom"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="idle" hidden role="alertdialog" aria-live="assertive"><span id="idleMsg"></span><button class="btn sm gold" style="white-space:nowrap;flex:none" onclick="activity(true)">I'm still here</button></div>
 <div id="sold" hidden onclick="this.hidden=true"><div class="in" id="soldIn"></div></div>
+<div id="spin" hidden><div class="in" id="spinIn" role="status" aria-live="assertive"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -317,7 +330,9 @@ try{VID=localStorage.getItem('vid')||''}catch(e){}
 if(!/^[a-z0-9]{8,40}$/i.test(VID)){VID=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/-/g,'');try{localStorage.setItem('vid',VID)}catch(e){}}
 const $=id=>document.getElementById(id),val=id=>$(id).value.trim();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const api=(url,method='GET',body)=>fetch('/api/'+url,{method,headers:{'Content-Type':'application/json','x-key':encodeURIComponent(key)},body:body&&JSON.stringify(body)});
+// key holds the admin session token; a 401 on any admin call means the server ended the session
+const api=(url,method='GET',body)=>fetch('/api/'+url,{method,headers:{'Content-Type':'application/json','x-token':key},body:body&&JSON.stringify(body)})
+  .then(r=>{if(r.status===401&&key&&url!=='login')logout('Your session expired. Please log in again.');return r});
 let toastT;
 const say=(m,err)=>{const t=$('toast');clearTimeout(toastT);if(!m)return t.classList.remove('show');
   t.className=err?'err':'';t.innerHTML=ic(err?'alert':'check')+'<span>'+esc(m)+'</span>';
@@ -367,6 +382,7 @@ const I={
   vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
   mute:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',
   chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/>',
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
@@ -374,12 +390,62 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>
 async function enter(admin){
   if(!!admin!==(MODE==='admin'))return; // each page only signs in its own kind of user
   try{
-    if(admin){key=val('pw');if(!(await api('login','POST')).ok){key='';return say('Wrong password.',1)}}
-    else{guest=val('gn');if(!guest)return say('Enter your name.',1)}
-    await refreshSeasons();say();render();
+    if(admin){
+      const r=await api('login','POST',{password:$('pw').value});
+      if(r.status===429)return say('Too many wrong passwords. Try again in 15 minutes.',1);
+      if(!r.ok)return say('Wrong password.',1);
+      key=(await r.json()).token;
+    }else{guest=val('gn');if(!guest)return say('Enter your name.',1)}
+    activity(true);await refreshSeasons();say();render();
   }catch(e){fail()}
 }
-function logout(){key='';guest='';sid=null;S=null;V=0;master=null;tours=null;rid=null;hv='seasons';sel.clear();render()}
+function logout(reason){
+  if(!key&&!guest)return;
+  if(key)fetch('/api/logout',{method:'POST',headers:{'x-token':key}}).catch(()=>{});
+  key='';guest='';sid=null;S=null;V=0;master=null;tours=null;rid=null;hv='seasons';sel.clear();clearSess();$('idle').hidden=true;render();
+  if(typeof reason==='string')say(reason,1);
+}
+// sessions: remembered on this device; 15 minutes without activity signs out, 1 hour inside a started auction
+const IDLE_MIN=15,LIVE_MIN=60,SESS=MODE==='admin'?'auth':'guest';
+let lastAct=Date.now(),savedAt=0,touchedAt=0;
+const liveNow=()=>{const s=sid&&seasons.find(x=>x.id===sid);return !!(s&&S&&!isLocked(s))};
+const idleLimit=()=>(liveNow()?LIVE_MIN:IDLE_MIN)*60e3;
+function saveSess(){try{localStorage.setItem(SESS,JSON.stringify({...(key?{token:key}:{name:guest}),last:lastAct,live:liveNow()}))}catch(e){}}
+function clearSess(){try{localStorage.removeItem(SESS)}catch(e){}}
+function activity(force){
+  if(!key&&!guest)return;const t=Date.now();lastAct=t;$('idle').hidden=true;
+  if(force||t-savedAt>15e3){savedAt=t;saveSess()}
+  if(key&&(force||t-touchedAt>5*60e3)){touchedAt=t;api('session/touch','POST').catch(()=>{})} // server session follows real use, not polling
+}
+['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,()=>activity(),{passive:true}));
+setInterval(()=>{
+  if(!key&&!guest)return;const idle=Date.now()-lastAct,lim=idleLimit();
+  if(idle>=lim)return logout(`Signed out after ${lim/60e3} minutes without activity.`);
+  if(idle>=lim-60e3&&$('idle').hidden){$('idleMsg').textContent=`You'll be signed out in a minute (${lim/60e3} minutes without activity).`;$('idle').hidden=false}
+},5000);
+// the address keeps the open season and tab, so a refresh comes back to the same screen
+function writeHash(){
+  const h=sid?`#s=${encodeURIComponent(sid)}&t=${tab}`:key&&hv!=='seasons'?`#v=${hv}`:'';
+  if(location.hash!==h)history.replaceState(null,'',location.pathname+location.search+h);
+  if(key||guest)saveSess(); // remembers whether the 1-hour auction limit applies
+}
+async function restore(){
+  let st=null;try{st=JSON.parse(localStorage.getItem(SESS)||'null')}catch(e){}
+  if(!st)return render();
+  if(Date.now()-st.last>=(st.live?LIVE_MIN:IDLE_MIN)*60e3){clearSess();render();return say('You were signed out after a period without activity.',1)}
+  if(MODE==='admin'){if(!st.token)return render();key=st.token}else{if(!st.name)return render();guest=st.name}
+  const h=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+  try{
+    if(key&&!(await api('session/touch','POST')).ok){render();return}
+    activity(true);await refreshSeasons();
+    if(key&&['tournaments','master'].includes(h.v))return setHome(h.v);
+    if(h.s&&seasons.some(x=>x.id===h.s)){
+      await open_(h.s);
+      const ok=key?['auction','squads','teams','players','viewers']:['auction','squads','chat'];
+      if(sid&&ok.includes(h.t)&&h.t!=='auction')setTab(h.t);
+    }else render();
+  }catch(e){render();fail()}
+}
 async function delSeason(id){
   const s=seasons.find(x=>x.id===id);if(!s)return;
   const typed=prompt(`Delete the season "${s.name}"?\n\nIts teams, players, bids and results are removed permanently. Master-list players are kept.\n\nType the season name to confirm:`);
@@ -388,7 +454,7 @@ async function delSeason(id){
   try{const r=await api('seasons/'+id,'DELETE');if(!r.ok&&r.status!==404)return say('Season not deleted.',1);
     seasons=seasons.filter(x=>x.id!==id);render();say(`"${s.name}" deleted.`)}catch(e){fail()}
 }
-function home(){sid=null;S=null;hv='seasons';say();render()}
+function home(){sid=null;S=null;hv='seasons';say();render();window.scrollTo({top:0})}
 async function open_(id){const ss=seasons.find(x=>x.id===id);if(!key&&isLocked(ss))return say('This season opens on '+fmtDT(ss.auctionAt)+'.',1);sid=id;S=null;V=0;R=null;tab='auction';VC=null;vlist=null;msgs=[];chatAt=0;unread=0;draft='';say();render();try{await load()}catch(e){fail()}presence();pollChat()}
 async function load(){
   const id=sid,r=await api('seasons/'+id);
@@ -397,8 +463,9 @@ async function load(){
   if(!r.ok)throw Error();
   const d=await r.json();
   if(id!==sid||d.version===V||(S&&['INPUT','SELECT'].includes(document.activeElement.tagName)))return;
-  const before=S&&new Map(S.players.map(p=>[p.id,p.status]));
+  const before=S&&new Map(S.players.map(p=>[p.id,p.status])),prevCur=S&&S.cur;
   S=d.state;V=d.version;R=d.result;render();
+  if(before&&S.cur!=null&&S.cur!==prevCur&&!spinning){const ch=player(),f=S.pickFrom||'all',pool=S.players.filter(p=>p.status==='waiting'&&(f==='all'||p.role===f));if(ch)runSpin(pool.length?pool:[ch],ch)}
   // another screen sold or unsold a player since the last poll (even one this screen never saw on auction)
   if(before){const ch=S.players.filter(p=>(p.status==='sold'||p.status==='unsold')&&before.has(p.id)&&before.get(p.id)!==p.status);if(ch.length)showResult(ch[ch.length-1])}
 }
@@ -546,10 +613,31 @@ function addFromSugg(id){['pn','pc','pm'].forEach(f=>$(f).value='');addToSeason(
 function toggleSel(id,on){on?sel.add(id):sel.delete(id);updSel()}
 function selectShown(){document.querySelectorAll('#alist .pick:not([hidden]) input').forEach(c=>{c.checked=true;sel.add(c.value)});updSel()}
 function updSel(){const b=$('addSel');if(b){b.disabled=!sel.size;b.querySelector('span').textContent=`Add selected (${sel.size})`}}
-function draw(){
-  const pool=S.players.filter(p=>p.status!=='sold'&&p.status!=='unsold');
-  if(busy)return;if(!pool.length)return say('No players are waiting.',1);
-  S.cur=pool[Math.random()*pool.length|0].id;S.bid=0;S.lead=null;save();
+// randomizer: pick the next player fairly (crypto random), with a spin every screen sees
+let pickRole='all',spinning=false;
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const waitingPool=()=>S.players.filter(p=>p.status==='waiting'&&p.id!==S.cur);
+const rolePool=()=>waitingPool().filter(p=>pickRole==='all'||p.role===pickRole);
+async function runSpin(pool,chosen){
+  spinning=true;const o=$('spin');
+  while(!$('sold').hidden)await sleep(200); // let a SOLD!/UNSOLD pop-up finish first
+  const show=(p,final)=>{$('spinIn').innerHTML=`<div class="lbl">${final?'🎯 Up next':'🎲 Randomizer'}</div>
+    <div class="spin-card${final?' final':''}">${av(p.name)}<div style="min-width:0"><h2>${esc(p.name)}</h2><p>${esc(p.role)} · ${esc(p.city)}</p></div></div>
+    <p class="mut small">${final?'Bidding starts at '+BASE:`Picking from ${pool.length} player${pool.length>1?'s':''}…`}</p>`};
+  o.hidden=false;
+  const steps=matchMedia('(prefers-reduced-motion: reduce)').matches||pool.length<2?0:18;let d=45,last=null;
+  for(let i=0;i<steps;i++){let p;do p=pool[rnd(pool.length)];while(p===last);last=p;show(p);play('tick');await sleep(d);d*=1.13}
+  show(chosen,true);play('pick');await sleep(1500);o.hidden=true;spinning=false;
+}
+async function spin(){
+  if(busy||spinning||S.cur!=null)return;
+  const pool=rolePool();if(!pool.length)return say(pickRole==='all'?'No players are waiting.':`No ${pickRole}s are waiting.`,1);
+  const chosen=pool[rnd(pool.length)];
+  await runSpin(pool,chosen);
+  const p=S.players.find(x=>x.id===chosen.id);
+  if(!p||p.status!=='waiting'||S.cur!=null)return say('The auction changed while spinning. Spin again.',1);
+  S.cur=p.id;S.bid=0;S.lead=null;S.pickFrom=pickRole;save();
 }
 // bid a chosen amount for team i: at least the next valid bid, at most what the team can still spend
 function bid(i,amt){
@@ -596,6 +684,8 @@ function knock(t){ // gavel: low thump plus a short wooden click
 function play(kind){
   if(!snd||!actx())return;const t=AC.currentTime+.03;
   if(kind==='sold'){knock(t);knock(t+.22);knock(t+.44);[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,t+.7+i*.1,.55,'triangle',.16))}
+  else if(kind==='tick')tone(1400,t,.035,'square',.035);
+  else if(kind==='pick')[659.25,880,1318.5].forEach((f,i)=>tone(f,t+i*.08,.4,'triangle',.15));
   else{[392,349.23,311.13].forEach((f,i)=>tone(f,t+i*.26,.3,'triangle',.16));tone(261.63,t+.8,.8,'triangle',.16,196)}
 }
 function toggleSound(){snd=!snd;try{localStorage.setItem('snd',snd?'on':'off')}catch(e){}if(snd){actx();play('sold')}render()}
@@ -757,6 +847,12 @@ function viewMaster(){
     <p class="mut empty" id="mnone" hidden>No players match.</p>`
     :`<div class="empty"><div class="ill">${ic('user')}</div><h3>No players yet</h3><p>Add players one by one, or import an Excel sheet using the template.</p></div>`}</div></div>`;
 }
+function pickerBar(){
+  const w=waitingPool();if(!w.length)return '';
+  const roles=[['all','All',w.length],...ROLES.map(r=>[r,r,w.filter(p=>p.role===r).length]).filter(x=>x[2])];
+  if(!roles.some(([r])=>r===pickRole))pickRole='all';
+  return `<div class="pickrole"><span class="mut small">Pick from</span><div class="filters">${roles.map(([r,l,n])=>`<button onclick="pickRole='${esc(r)}';render()" aria-pressed="${r===pickRole}">${esc(l)} ${n}</button>`).join('')}</div></div>`;
+}
 function viewAuction(){
   const sold=S.players.filter(p=>p.status==='sold'),unsold=S.players.filter(p=>p.status==='unsold').length;
   const waiting=S.players.length-sold.length-unsold-(S.cur!=null?1:0),spent=sold.reduce((a,p)=>a+p.price,0);
@@ -766,7 +862,7 @@ function viewAuction(){
   const recentCard=recent.length?`<div class="card recent"><h2>${ic('trophy')}Latest sales</h2><ul style="margin-top:8px">${recent.map(p=>`<li>${av(S.teams[p.team]?.name,p.team)}<span><b>${esc(p.name)}</b><span class="mut small" style="display:block">${esc(S.teams[p.team]?.name)}</span></span><span class="pr">${num(p.price)}</span></li>`).join('')}</ul></div>`:'';
   const p=player();
   if(!p)return stats+`<div class="auction"><div class="card empty"><div class="ill">${ic('ball')}</div><h3>Waiting for the next player</h3><p>${key?(waiting>0?`${waiting} player${waiting>1?'s':''} ready to go under the hammer.`:'No players waiting. Add players or bring back the unsold ones.'):'The next player will appear here when bidding starts.'}</p>
-    ${key?`<div class="actions" style="max-width:480px;margin-inline:auto"><button class="btn pri" onclick="draw()">${ic('shuffle')}Draw next player</button><button class="btn" onclick="relist()" ${unsold?'':'disabled'}>${ic('undo')}Bring back unsold</button></div>`:''}</div>${recentCard}</div>`;
+    ${key?pickerBar()+`<div class="actions" style="max-width:480px;margin-inline:auto"><button class="btn pri" onclick="spin()" ${rolePool().length?'':'disabled'}>${ic('dice')}Spin randomizer</button><button class="btn" onclick="relist()" ${unsold?'':'disabled'}>${ic('undo')}Bring back unsold</button></div>`:''}</div>${recentCard}</div>`;
   const cur=S.lead===null?BASE:S.bid,lt=S.lead!==null?S.teams[S.lead]:null;
   const bumped=lastBid!==null&&lastBid!==cur;lastBid=cur;
   const board=`<div class="board"><div class="top"><span class="lbl">Player under auction</span><span class="chip live">Live</span></div>
@@ -814,6 +910,7 @@ function viewPlayers(){
     :`<div class="empty"><div class="ill">${ic('user')}</div><h3>No players in this season</h3><p>Add players from the master list.</p></div>`}</div></div>`;
 }
 function render(){
+  writeHash();
   const v=$('view'),inSeason=!!(sid&&(key||guest)),sn=inSeason&&seasons.find(s=>s.id===sid);
   $('sub').textContent=sn?sn.name:'Live bidding for your league';
   $('acts').innerHTML=(inSeason?`<button class="btn sm ghost" onclick="home()">${ic('back')}<span class="hide-m">Seasons</span></button><button class="btn sm ghost snd${snd?' on':''}" onclick="toggleSound()" aria-pressed="${snd}" title="Sound for sold and unsold">${ic(snd?'vol':'mute')}<span class="hide-m">Sound ${snd?'on':'off'}</span></button>`:'')
@@ -838,14 +935,16 @@ function renderTabs(){
   $('tabsBottom').innerHTML=showTabs?nav('bottom'):'';
   document.body.classList.toggle('hasnav',!!showTabs);
 }
-render();
+restore();
 const poll=()=>{
   if(!sid||document.hidden)return;tick++;
-  if(!busy)load().catch(()=>{});
+  if(!busy&&!spinning)load().catch(()=>{});
   pollChat(tick%7===0);
   if(tick%5===1)presence();
   if(key&&tab==='viewers'&&tick%3===0)loadViewers();
 };
+// notice a session the server has ended even while only watching (polls above are public reads)
+setInterval(()=>{if(key&&!document.hidden)api('session').catch(()=>{})},30000);
 setInterval(poll,3000);
 setInterval(()=>{
   document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=cdTxt(+e.dataset.cd-Date.now()));
