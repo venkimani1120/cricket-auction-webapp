@@ -703,8 +703,9 @@ function play(kind){
   else{[392,349.23,311.13].forEach((f,i)=>tone(f,t+i*.26,.3,'triangle',.16));tone(261.63,t+.8,.8,'triangle',.16,196)}
 }
 function toggleSound(){snd=!snd;try{localStorage.setItem('snd',snd?'on':'off')}catch(e){}if(snd){actx();play('sold')}render()}
-const HEAD=['Name','City','Mobile','Role','Batting','Bowling','Price'];
-const rows=i=>squad(i).map(p=>[p.name,p.city,p.mobile,p.role,p.bat,p.bowl,p.price]);
+// squad downloads list the players only; bid prices stay in the app
+const HEAD=['Name','City','Mobile','Role','Batting','Bowling'];
+const rows=i=>squad(i).map(p=>[p.name,p.city,p.mobile,p.role,p.bat,p.bowl]);
 const file=i=>S.teams[i].name.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,25)||'team';
 function excel(i){
   const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([HEAD,...rows(i)]),file(i));
