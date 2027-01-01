@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: cricket-auction
+    runtime: node
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

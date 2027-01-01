@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cricket Player Auction</title>
+<style>
+:root{--bg:#eef3ee;--card:#fff;--ink:#10261c;--mut:#557064;--line:#cbd9cf;--pitch:#0f5c3f;--on:#fff;--ball:#ffd23f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1a14;--card:#14261d;--ink:#e7f2eb;--mut:#93ab9e;--line:#294236;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1a14;--card:#14261d;--ink:#e7f2eb;--mut:#93ab9e;--line:#294236;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-size:1.4rem;margin:0 0 12px}h2{font-size:1.1rem;margin:20px 0 8px}
+nav{display:flex;gap:6px;margin-bottom:14px}nav button{flex:1}
+button,input,select{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
+button{cursor:pointer;font-weight:600}button:disabled{opacity:.4;cursor:default}
+button.on,button.go{background:var(--pitch);color:var(--on);border-color:var(--pitch)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 130px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:8px}
+.board{background:var(--pitch);color:var(--on);border-radius:14px;padding:18px;border-bottom:8px solid var(--ball);margin-bottom:12px}
+.bid{font-size:3rem;font-weight:800;color:var(--ball);font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:.9rem}ul{margin:6px 0;padding-left:18px}
+#msg{min-height:1.4em;font-weight:600}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}.wide{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Cricket Player Auction</h1>
+<div id="msg" role="status"></div>
+<div id="view"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+const BASE=110,STEP=10;
+let key='',guest='',seasons=[],sid=null,S=null,V=0,tab='auction',busy=false;
+const $=id=>document.getElementById(id),val=id=>$(id).value.trim();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=(url,method='GET',body)=>fetch('/api/'+url,{method,headers:{'Content-Type':'application/json','x-key':encodeURIComponent(key)},body:body&&JSON.stringify(body)});
+const say=m=>$('msg').textContent=m||'';
+const fail=()=>say('Could not reach the server. Try again.');
+const squad=i=>S.players.filter(p=>p.team===i);
+const left=i=>S.teams[i].purse-squad(i).reduce((a,p)=>a+p.price,0);
+// keep BASE points for every other player the team still has to buy
+const maxFor=i=>{const need=S.teams[i].size-squad(i).length;return need>0?left(i)-(need-1)*BASE:0};
+const player=()=>S.players.find(p=>p.id===S.cur);
+const nextBid=()=>S.lead===null?BASE:S.bid+STEP;
+const can=i=>i!==S.lead&&nextBid()<=maxFor(i);
+const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
+const field=(id,label,type='text')=>`<input id="${id}" type="${type}" placeholder="${label}" aria-label="${label}">`;
+const pick_=(id,label,a)=>`<label>${label}<br><select id="${id}">${opts(a)}</select></label>`;
+
+async function enter(admin){
+  try{
+    if(admin){key=val('pw');if(!(await api('login','POST')).ok){key='';return say('Wrong password.')}}
+    else{guest=val('gn');if(!guest)return say('Enter your name.')}
+    seasons=await(await api('seasons')).json();say();render();
+  }catch(e){fail()}
+}
+async function open_(id){sid=id;S=null;V=0;tab='auction';say();try{await load()}catch(e){fail()}}
+async function load(){
+  const id=sid,r=await api('seasons/'+id);if(!r.ok)throw Error();
+  const d=await r.json();
+  if(id!==sid||d.version===V||(S&&['INPUT','SELECT'].includes(document.activeElement.tagName)))return;
+  S=d.state;V=d.version;render();
+}
+async function save(m){
+  busy=true;
+  try{
+    const r=await api('seasons/'+sid,'PUT',{state:S,version:V});
+    if(r.ok){V=(await r.json()).version;render();say(m)}
+    else{V=0;S=null;await load();say('Change not saved. Showing the latest data.')}
+  }catch(e){V=0;S=null;fail()}
+  busy=false;
+}
+async function addSeason(){
+  const name=val('sn');if(!name)return say('Enter a season name.');
+  try{const r=await api('seasons','POST',{name});if(!r.ok)return say('Season not created.');
+    const {id}=await r.json();seasons.push({id,name});open_(id)}catch(e){fail()}
+}
+function addTeam(){
+  const name=val('tn'),captain=val('tc'),purse=+val('tp'),size=+val('tm');
+  if(busy)return;
+  if(!name||!captain||!(purse>0)||!(Number.isInteger(size)&&size>0)||purse<size*BASE)return say('Fill all team fields. Total points must be at least 110 for each player to buy.');
+  const i=S.teams.findIndex(t=>t.name===name),t={name,captain,purse,size};
+  if(i<0)S.teams.push(t);else if(size<squad(i).length||purse-(S.teams[i].purse-left(i))<(size-squad(i).length)*BASE)return say('Too few points or places for the players already bought and still needed.');else S.teams[i]=t;
+  save('Team saved.');
+}
+function addPlayer(){
+  const p={name:val('pn'),city:val('pc'),mobile:val('pm'),role:val('pr'),bat:val('pb'),bowl:val('pw2'),base:BASE};
+  if(busy)return;
+  if(!p.name||!p.city||!/^\+?[0-9 ]{10,15}$/.test(p.mobile))return say('Enter name, city, a valid mobile number.');
+  S.players.push({...p,id:Date.now(),status:'waiting',team:null,price:0});save(p.name+' added.');
+}
+function draw(){
+  const pool=S.players.filter(p=>p.status!=='sold'&&p.status!=='unsold');
+  if(busy)return;if(!pool.length)return say('No players are waiting.');
+  S.cur=pool[Math.random()*pool.length|0].id;S.bid=0;S.lead=null;save();
+}
+function bid(i){if(busy||!can(i))return;S.bid=nextBid();S.lead=i;save()}
+function close_(sold){
+  if(busy)return;const p=player();
+  if(sold){p.status='sold';p.team=S.lead;p.price=S.bid}else p.status='unsold';
+  S.cur=null;S.lead=null;S.bid=0;save(p.name+(sold?' sold.':' is unsold.'));
+}
+function relist(){if(busy)return;S.players.forEach(p=>{if(p.status==='unsold')p.status='waiting'});save()}
+const HEAD=['Name','City','Mobile','Role','Batting','Bowling','Price'];
+const rows=i=>squad(i).map(p=>[p.name,p.city,p.mobile,p.role,p.bat,p.bowl,p.price]);
+const file=i=>S.teams[i].name.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,25)||'team';
+function excel(i){
+  const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([HEAD,...rows(i)]),file(i));
+  XLSX.writeFile(b,file(i)+'.xlsx');
+}
+function pdf(i){
+  const d=new jspdf.jsPDF({orientation:'landscape'}),t=S.teams[i];
+  d.text(`${t.name} (Captain: ${t.captain})`,14,14);d.autoTable({head:[HEAD],body:rows(i),startY:20});d.save(file(i)+'.pdf');
+}
+function render(){
+  const v=$('view');
+  if(!key&&!guest)return v.innerHTML=`<div class="box"><h2>Watch the auction</h2><div class="row">${field('gn','Your name')}<button class="go" onclick="enter()">Enter as guest</button></div></div><div class="box"><h2>Admin</h2><div class="row">${field('pw','Password','password')}<button onclick="enter(true)">Log in</button></div></div>`;
+  if(!sid)return v.innerHTML=`<h2>${key?'Seasons':'Welcome, '+esc(guest)+'. Choose a season'}</h2><div class="row">${seasons.map(s=>`<button onclick="open_('${s.id}')">${esc(s.name)}</button>`).join('')||'No seasons yet.'}</div>${key?`<h2>New season</h2><div class="row">${field('sn','Season name')}<button class="go" onclick="addSeason()">Create season</button></div>`:''}`;
+  if(!S)return;
+  const tabs=key?['auction','squads','teams','players']:['auction','squads'];
+  let body='';
+  if(tab==='auction'){
+    const p=player();
+    body=p?`<div class="board"><h2 style="margin:0">${esc(p.name)}, ${esc(p.city)}</h2><div>${esc(p.role)}, ${esc(p.bat)} bat, bowling: ${esc(p.bowl)}</div><div class="bid">${S.lead===null?BASE:S.bid}</div><div>${S.lead===null?'No bids yet':esc(S.teams[S.lead].name)+' leads'}</div></div>`+(key?`<p>Tap a captain to bid ${nextBid()}</p><div class="row">${S.teams.map((t,i)=>`<button onclick="bid(${i})" ${can(i)?'':'disabled'}>${esc(t.captain)} (${esc(t.name)})<br><span class="mut">${left(i)} left, max ${maxFor(i)}</span></button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="go" onclick="close_(true)" ${S.lead===null?'disabled':''}>Sold</button><button onclick="close_(false)">Unsold</button></div>`:'')
+    :`<div class="box">Waiting for the next player.</div>`+(key?'<div class="row"><button class="go" onclick="draw()">Draw next player</button><button onclick="relist()">Bring back unsold</button></div>':'');
+  }else if(tab==='squads'){
+    body=S.teams.map((t,i)=>`<div class="box"><b>${esc(t.name)}</b>, captain ${esc(t.captain)}<div class="mut">${left(i)} of ${t.purse} left, ${squad(i).length} of ${t.size} players, max bid ${maxFor(i)}</div><ul>${squad(i).map(p=>`<li>${esc(p.name)} (${esc(p.role)}): ${p.price}</li>`).join('')}</ul>${key?`<button onclick="excel(${i})">Download Excel</button> <button onclick="pdf(${i})">Download PDF</button>`:''}</div>`).join('')||'<div class="box">No teams yet.</div>';
+  }else if(tab==='teams'){
+    body=`<h2>Add or update a team</h2><div class="row">${field('tn','Team name')}${field('tc','Captain name')}${field('tp','Total bid points','number')}${field('tm','Players to buy','number')}<button class="go" onclick="addTeam()">Save team</button></div>${S.teams.map(t=>`<p>${esc(t.name)}: ${esc(t.captain)}, total ${t.purse}, players to buy ${t.size}, current max bid ${maxFor(S.teams.indexOf(t))}</p>`).join('')}`;
+  }else{
+    body=`<h2>Add a player</h2><div class="row">${field('pn','Player name')}${field('pc','City')}${field('pm','Mobile number','tel')}${pick_('pr','Role',['Batsman','Bowler','All-rounder','Wicketkeeper'])}${pick_('pb','Batting',['Right hand','Left hand'])}${pick_('pw2','Bowling',['None','Right arm','Left arm'])}<button class="go" onclick="addPlayer()">Add player</button></div><div class="wide"><table><tr><th>Name<th>City<th>Mobile<th>Role<th>Status</tr>${S.players.map(p=>`<tr><td>${esc(p.name)}<td>${esc(p.city)}<td>${esc(p.mobile)}<td>${esc(p.role)}<td>${esc(p.status)}</tr>`).join('')}</table></div>`;
+  }
+  v.innerHTML=`<p><button onclick="sid=null;S=null;say();render()">All seasons</button></p><div class="row">${tabs.map(t=>`<button class="${t===tab?'on':''}" onclick="tab='${t}';say();render()">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>${body}`;
+}
+render();
+setInterval(()=>{if(sid&&!busy)load().catch(()=>{})},3000);
+</script>
+</body>
+</html>
