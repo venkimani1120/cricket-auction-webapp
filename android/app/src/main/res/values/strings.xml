@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">Cricket Player Auction</string>
+    <string name="launcherName">Auction</string>
+    <string name="launchUrl">https://cricket-auction-iw7g.onrender.com/watch</string>
+    <string name="providerAuthority">com.venkimani.cricketauction.fileprovider</string>
+    <!-- must match /.well-known/assetlinks.json served by the web app -->
+    <string name="assetStatements" translatable="false">
+        [{
+            \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+            \"target\": {\"namespace\": \"web\", \"site\": \"https://cricket-auction-iw7g.onrender.com\"}
+        }]
+    </string>
+</resources>

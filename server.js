@@ -1,7 +1,12 @@
 const express = require('express');
 const { randomUUID, randomBytes, createHash, timingSafeEqual } = require('crypto');
 const { MongoClient } = require('mongodb');
-const { MONGODB_URI, ADMIN_PASSWORD, MONGODB_DB = 'cricket_auction', PORT = 3000 } = process.env;
+const { MONGODB_URI, ADMIN_PASSWORD, MONGODB_DB = 'cricket_auction', PORT = 3000, ANDROID_SHA256 = '' } = process.env;
+// Android app (Trusted Web Activity): the upload key below, plus any extra certificate fingerprints in
+// ANDROID_SHA256 (comma separated), e.g. the Play App Signing key shown in Play Console
+const ANDROID_PACKAGE = 'com.venkimani.cricketauction';
+const ANDROID_CERTS = ['6C:23:ED:F4:42:1D:47:9C:8B:6B:BF:65:C2:4F:E7:5D:BD:BD:08:51:94:28:DE:C4:DF:2D:66:91:D4:8A:6B:02',
+  ...ANDROID_SHA256.split(',').map(s => s.trim().toUpperCase()).filter(Boolean)];
 if (!MONGODB_URI || !ADMIN_PASSWORD) throw new Error('Set MONGODB_URI and ADMIN_PASSWORD');
 
 const adminKey = Buffer.from(encodeURIComponent(ADMIN_PASSWORD));
@@ -76,6 +81,11 @@ async function main() {
   // index.html is never cached so a new deploy shows up on the next page load
   // one page, two entry points: /watch for guests (the link to share) and /admin for the auctioneer
   app.get('/', (req, res) => res.redirect('/watch'));
+  // lets Android open /watch as a full-screen app instead of a browser tab
+  app.get('/.well-known/assetlinks.json', (req, res) => res.json([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: ANDROID_PACKAGE, sha256_cert_fingerprints: [...new Set(ANDROID_CERTS)] },
+  }]));
   app.get(['/watch', '/admin'], (req, res) => res.set('Cache-Control', 'no-cache').sendFile('index.html', { root: 'public' }));
   app.use(express.static('public', { index: false }));
 

@@ -26,6 +26,8 @@ const call = (path, method = 'GET', body, admin = true) => fetch(base + path, {
   // routes: / goes to the guest page, both pages serve the app
   const root = await fetch('http://localhost:3999/', { redirect: 'manual' });
   assert.deepStrictEqual([root.status, root.headers.get('location')], [302, '/watch']);
+  const links = await (await fetch('http://localhost:3999/.well-known/assetlinks.json')).json();
+  assert.strictEqual(links[0].target.package_name, 'com.venkimani.cricketauction');
   for (const path of ['/watch', '/admin']) assert.ok((await (await fetch('http://localhost:3999' + path)).text()).includes('<title>'));
   const { id } = await (await call('seasons', 'POST', { name: 'CI season' })).json();
   const state = { teams: [], players: [{ name: 'A', mobile: '9999999999' }], cur: null, bid: 0, lead: null };
