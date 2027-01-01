@@ -3,10 +3,13 @@ services:
     name: cricket-auction
     runtime: node
     plan: free
-    autoDeployTrigger: "off"
-    buildCommand: npm install
+    autoDeployTrigger: commit
+    buildCommand: npm ci
     startCommand: npm start
+    healthCheckPath: /healthz
     envVars:
+      - key: NODE_ENV
+        value: production
       - key: MONGODB_URI
         sync: false
       - key: ADMIN_PASSWORD

@@ -3,45 +3,280 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>Cricket Player Auction</title>
 <style>
-:root{--bg:#eef3ee;--card:#fff;--ink:#10261c;--mut:#557064;--line:#cbd9cf;--pitch:#0f5c3f;--on:#fff;--ball:#ffd23f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1a14;--card:#14261d;--ink:#e7f2eb;--mut:#93ab9e;--line:#294236;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0c1a14;--card:#14261d;--ink:#e7f2eb;--mut:#93ab9e;--line:#294236;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:16px}
-h1{font-size:1.4rem;margin:0 0 12px}h2{font-size:1.1rem;margin:20px 0 8px}
-nav{display:flex;gap:6px;margin-bottom:14px}nav button{flex:1}
-button,input,select{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
-button{cursor:pointer;font-weight:600}button:disabled{opacity:.4;cursor:default}
-button.on,button.go{background:var(--pitch);color:var(--on);border-color:var(--pitch)}
-.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 130px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:8px}
-.board{background:var(--pitch);color:var(--on);border-radius:14px;padding:18px;border-bottom:8px solid var(--ball);margin-bottom:12px}
-.bid{font-size:3rem;font-weight:800;color:var(--ball);font-variant-numeric:tabular-nums}
-.mut{color:var(--mut);font-size:.9rem}ul{margin:6px 0;padding-left:18px}
-#msg{min-height:1.4em;font-weight:600}
-table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}.wide{overflow-x:auto}
+:root{
+  --bg:#f6faf7;--surface:#fff;--surface-2:#f0f6f2;--ink:#0f1f18;--mut:#5d7067;--line:#dde6e1;
+  --pri:#0b6b47;--pri-2:#0a4d34;--pri-ink:#fff;--pri-soft:#e1f1e9;--gold:#f5b300;--gold-ink:#3b2b00;
+  --red:#c73a1d;--red-soft:#fde9e4;--amber-soft:#fff4d6;--blue-soft:#e4eefc;--blue:#2457b8;
+  --shadow:0 1px 2px rgba(15,31,24,.06),0 4px 16px rgba(15,31,24,.06);--shadow-lg:0 12px 40px rgba(15,31,24,.18);
+  --r:14px;--nav-h:64px;color-scheme:light only}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+
+/* app bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,#fff 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar .row1{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.logo{width:40px;height:40px;border-radius:11px;flex:none;box-shadow:var(--shadow)}
+.brand b{display:block;font-weight:800;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--mut);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;align-items:center;gap:8px}
+.who{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.85rem;font-weight:600}
+.who .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+
+/* controls */
+button,input,select{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:.95rem;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .15s,border-color .15s,box-shadow .15s;text-decoration:none}
+.btn:hover{border-color:color-mix(in srgb,var(--pri) 45%,var(--line))}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);box-shadow:0 4px 14px color-mix(in srgb,var(--pri) 30%,transparent)}
+.btn.pri:hover{background:color-mix(in srgb,var(--pri) 88%,#000)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn.ghost{background:transparent;border-color:transparent}.btn.ghost:hover{background:var(--surface-2)}
+.btn.danger{color:var(--red)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:.85rem;border-radius:9px}
+.btn.icon{padding:0;width:40px;min-height:40px;border-radius:999px}
+.btn.block{width:100%}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld span{font-size:.82rem;font-weight:600;color:var(--mut)}
+.fld input,.fld select,.search input{width:100%;min-height:46px;padding:10px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-size:1rem;transition:border-color .15s,box-shadow .15s}
+.fld input:focus,.fld select:focus,.search input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+.form .full{grid-column:1/-1}
+
+/* surfaces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.card h2{font-size:1.08rem;display:flex;align-items:center;gap:8px}
+.card .sub{color:var(--mut);font-size:.9rem;margin:4px 0 14px}
+.page{padding-block:20px calc(32px + env(safe-area-inset-bottom))}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ph h1{font-size:clamp(1.35rem,3.5vw,1.8rem);font-weight:800}
+.ph p{margin:4px 0 0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start}
+.stack{display:grid;gap:14px}
+.mut{color:var(--mut)}.small{font-size:.85rem}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--surface-2);color:var(--mut);white-space:nowrap}
+.chip.sold{background:var(--pri-soft);color:var(--pri)}.chip.waiting{background:var(--blue-soft);color:var(--blue)}.chip.unsold{background:var(--red-soft);color:var(--red)}
+.chip.live{background:var(--red);color:#fff}.chip.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.9rem;color:#fff;background:var(--tc,var(--pri));flex:none;letter-spacing:.02em}
+.meter{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}.meter i{display:block;height:100%;border-radius:inherit;background:var(--tc,var(--pri));transition:width .4s}
+.empty{text-align:center;padding:40px 20px;color:var(--mut)}
+.empty .ill{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--pri-soft);color:var(--pri)}
+.empty .ill svg{width:40px;height:40px}
+.empty h3{color:var(--ink);font-size:1.1rem;margin-bottom:6px}
+
+/* landing */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:clamp(24px,5vw,48px);background:linear-gradient(135deg,#e6f6ec 0%,#f4fbf6 55%,#fff6dc 100%);border:1px solid var(--line);margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(11,107,71,.03) 0 60px,transparent 60px 120px);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(1.8rem,5.5vw,3rem);font-weight:800;max-width:14ch;color:var(--pri-2)}
+.hero p{max-width:46ch;color:var(--mut);margin:12px 0 0;font-size:1.05rem}
+.art{position:relative;justify-self:center;width:min(100%,340px);aspect-ratio:1}
+.art img{width:72%;position:absolute;left:14%;top:12%;filter:drop-shadow(0 18px 30px rgba(11,77,52,.25));border-radius:22%}
+.art .fl{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);padding:8px 12px;font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap;animation:float 5s ease-in-out infinite}
+.art .fl small{display:block;color:var(--mut);font-weight:600;font-size:.68rem}
+.art .fl b{font-size:1.05rem;color:var(--pri)}
+.art .f1{left:0;top:4%}.art .f2{right:0;bottom:10%;animation-delay:-2.5s}
+.art .f2 .stampm{color:#fff;background:var(--red);border-radius:8px;padding:2px 8px;font-size:.75rem;letter-spacing:.06em}
+@keyframes float{50%{transform:translateY(-8px)}}
+.enter{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.enter .card{display:flex;flex-direction:column}
+.enter .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--pri-soft);color:var(--pri);margin-bottom:12px}
+.enter form{display:grid;gap:12px;margin-top:auto}
+
+/* seasons */
+.season{display:flex;align-items:center;gap:6px;padding:8px 10px 8px 8px}
+.season .open{display:flex;align-items:center;gap:14px;flex:1;min-width:0;text-align:left;padding:10px;border:0;background:none;cursor:pointer;border-radius:10px}
+.season .open b{overflow-wrap:anywhere}
+.season:hover{border-color:var(--pri);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.season{transition:transform .15s,box-shadow .15s,border-color .15s}
+.season .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pri),var(--pri-2));color:#fff;flex:none}
+.season b{display:block;font-size:1.05rem}.season .go{margin-left:auto;color:var(--mut)}
+
+/* tabs: segmented on laptop, bottom bar on phones */
+.tabs{display:flex;gap:4px;padding:4px;background:var(--surface-2);border-radius:13px;border:1px solid var(--line)}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:6px 14px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:.9rem;color:var(--mut);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tab[aria-selected=true]{background:var(--surface);color:var(--pri);box-shadow:var(--shadow)}
+.tabsbar{padding-block:0 12px}.tabsbar[hidden]{display:none}
+
+/* auction */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{padding:12px 14px}.stat b{display:block;font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}.stat span{font-size:.78rem;color:var(--mut);font-weight:600}
+.auction{display:grid;gap:14px}
+.board{position:relative;overflow:hidden;border-radius:20px;padding:22px;color:var(--ink);background:linear-gradient(140deg,#e3f5ea 0%,#ffffff 60%,#fff7e0 100%);border:1px solid #cfe6d8;box-shadow:var(--shadow)}
+.board::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(11,107,71,.035) 0 48px,transparent 48px 96px);pointer-events:none}
+.board>*{position:relative;z-index:1}
+.board .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.board .lbl{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.pl{display:flex;align-items:center;gap:16px}
+.pl .av{width:72px;height:72px;font-size:1.5rem;background:var(--pri);border:3px solid var(--gold);color:#fff;box-shadow:0 0 0 4px #fff}
+.pl h2{font-size:clamp(1.4rem,4.5vw,2rem);font-weight:800;overflow-wrap:anywhere}
+.pl .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pl .meta .chip{background:#fff;color:var(--pri-2);border:1px solid #cfe6d8}
+.price{margin-top:22px;padding-top:18px;border-top:1px dashed #cfe6d8;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bid{font-size:clamp(3rem,13vw,5rem);font-weight:800;color:var(--pri);font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.03em}
+.bid.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.08)}}
+.leader{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #cfe6d8;border-radius:12px;padding:8px 12px 8px 8px}
+.leader .av{width:34px;height:34px;font-size:.75rem}
+.leader small{display:block;color:var(--mut);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
+.bids{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tb{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:12px;border-radius:13px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.tb.out{opacity:.55}
+.tb.lead{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--surface))}
+.tb b{display:block;overflow-wrap:anywhere}.tb small{display:block;color:var(--mut);font-size:.8rem;overflow-wrap:anywhere}
+.tb .mx{text-align:right;font-size:.75rem;color:var(--mut)}.tb .mx b{font-size:.95rem;color:var(--ink)}
+.tb .meter{grid-column:1/-1}
+.incs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.inc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;padding:4px 2px;border-radius:10px;border:1px solid color-mix(in srgb,var(--tc) 35%,var(--line));background:color-mix(in srgb,var(--tc) 7%,var(--surface));cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .15s;font-variant-numeric:tabular-nums}
+.inc b{font-size:.92rem;line-height:1.1}.inc small{font-size:.7rem;color:var(--mut);line-height:1.2}
+.inc:hover:not(:disabled){background:color-mix(in srgb,var(--tc) 16%,var(--surface))}.inc:active:not(:disabled){transform:scale(.95)}
+.inc:disabled{opacity:.35;cursor:not-allowed}
+.inc.max{grid-column:1/-1;background:var(--tc);border-color:var(--tc);color:#fff}.inc.max small{color:rgba(255,255,255,.85)}
+.inc.max:hover:not(:disabled){background:color-mix(in srgb,var(--tc) 85%,#000)}
+.hint{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hint .chip{background:var(--amber-soft);color:var(--ink);font-size:.85rem;padding:6px 12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.actions .btn{min-height:52px;font-size:1rem}
+.recent li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.recent li:last-child{border:0}.recent ul{list-style:none;margin:0;padding:0}
+.recent .pr{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* squads */
+.team{padding:0;overflow:hidden}
+.team .hd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 14%,transparent),transparent)}
+.team .hd b{display:block;font-size:1.05rem}
+.team .bd{padding:14px 18px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kv div{background:var(--surface-2);border-radius:10px;padding:8px 10px}.kv b{display:block;font-variant-numeric:tabular-nums}.kv span{font-size:.72rem;color:var(--mut);font-weight:600}
+.roster{list-style:none;margin:12px 0 0;padding:0}
+.roster li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.roster li .pr{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.team .ft{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface-2)}
+.team .ft .btn{flex:1}
+
+/* players list */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 12px}
+.search{position:relative;flex:1 1 220px}.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.search input{padding-left:40px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.82rem;cursor:pointer;color:var(--mut)}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+table{border-collapse:collapse;width:100%}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--surface-2)}
+.pcell{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}.pcell .av{width:34px;height:34px;font-size:.75rem}
+.tl li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tl ul{list-style:none;margin:0;padding:0}.tl li:last-child{border:0}
+
+/* master list + season picker */
+.rowacts{display:inline-flex;align-items:center;gap:4px;justify-content:flex-end}
+.selbar{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.picks{max-height:min(60vh,560px);overflow:auto;margin-inline:-6px;padding-inline:6px;overscroll-behavior:contain}
+.pick{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
+.pick:hover{background:var(--surface-2)}
+[hidden]{display:none!important}
+.pick input{width:20px;height:20px;accent-color:var(--pri);flex:none;margin:0}
+.pick .av{width:36px;height:36px;font-size:.78rem}
+details.card summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";font-size:1.4rem;font-weight:700;color:var(--mut)}details.card[open] summary::after{content:"–"}
+details.card[open] summary{margin-bottom:4px}
+label.btn{position:relative}
+
+mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
+.sugg{border:1px solid #f3d27a;background:#fffaeb;border-radius:12px;padding:10px 12px}
+.sugg.warn{border-color:color-mix(in srgb,var(--red) 45%,#fff);background:var(--red-soft)}
+.sugg-h{display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin-bottom:4px}.sugg-h svg{color:#c98a00;margin-top:2px}.sugg.warn .sugg-h svg{color:var(--red)}
+.sugg-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #f0d98f}.sugg-r .av{width:32px;height:32px;font-size:.72rem}
+.c-sub{display:block}
+td.c-st{width:1%;white-space:nowrap}
+.rowacts .btn.sm{padding:6px 8px}
+/* toast + sold overlay */
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:var(--shadow-lg);transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:var(--red);color:#fff}
+#sold{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(15,31,24,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(4px);animation:fade .2s}
+#sold[hidden]{display:none}
+#sold.unsold .stamp{color:var(--mut);border-color:var(--mut);transform:rotate(4deg);font-size:clamp(2.6rem,12vw,5.2rem)}
+.snd.on{color:var(--pri)}
+#sold .in{text-align:center;color:var(--ink);background:#fff;border-radius:24px;padding:36px clamp(24px,6vw,56px);box-shadow:var(--shadow-lg);max-width:520px;width:100%;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+#sold .stamp{display:inline-block;font-size:clamp(3.5rem,16vw,7rem);font-weight:800;color:var(--red);border:6px solid var(--red);border-radius:18px;padding:0 24px;transform:rotate(-6deg);letter-spacing:.04em;}
+#sold h2{font-size:clamp(1.4rem,5vw,2rem);margin-top:22px}#sold p{margin:6px 0 0;font-size:1.1rem;color:var(--mut)}#sold p b{color:var(--ink)}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.6);opacity:0}}
+
+@media(min-width:960px){
+  .auction.live{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+  .split{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.4fr);gap:14px;align-items:start}
+}
+@media(max-width:719px){
+  .hero{grid-template-columns:1fr;gap:8px}.art{width:min(70%,210px);order:-1}
+  .picks{max-height:none}
+  .tabsbar{display:none}
+  .tabs.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;border:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:2px}
+  .tabs.bottom .tab{flex-direction:column;gap:2px;font-size:.7rem;min-height:52px;padding:4px}
+  .tabs.bottom .tab[aria-selected=true]{box-shadow:none;background:var(--pri-soft)}
+  body.hasnav .page{padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
+  body.hasnav #toast{bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom))}
+  body.hasnav .actions{position:sticky;bottom:calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:8px;margin-inline:-8px;border-radius:14px}
+  .stats{gap:6px}.stat{padding:8px 6px;text-align:center;border-radius:11px}.stat b{font-size:1.05rem}.stat span{font-size:.68rem}
+  .who .nm,.hide-m{display:none}
+  .board{padding:18px;border-radius:18px}
+  .pl .av{width:58px;height:58px;font-size:1.2rem}
+  table.cards thead{display:none}
+  table.cards tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  table.cards tbody tr:hover{background:none}
+  table.cards td{border:0;padding:0}
+  table.cards td.c-main{grid-column:1}table.cards td.c-st{grid-column:2;grid-row:1;align-self:center}
+  table.cards .c-sub{display:inline}table.cards .c-sub::before{content:" · "}
+  table.cards td.c-x{grid-column:1/-1;color:var(--mut);font-size:.85rem;padding-left:44px}
+}
+@media(min-width:720px){.tabs.bottom{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<h1>Cricket Player Auction</h1>
-<div id="msg" role="status"></div>
-<div id="view"></div>
-</main>
+<header class="bar"><div class="wrap row1">
+  <div class="brand"><img class="logo" src="/icon.svg" alt="" width="40" height="40">
+    <div style="min-width:0"><b>Cricket Player Auction</b><small id="sub">Live bidding for your league</small></div></div>
+  <div class="acts" id="acts"></div>
+</div><div class="wrap tabsbar" id="tabsTop" hidden></div></header>
+<main class="wrap page" id="view"></main>
+<div id="tabsBottom"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="sold" hidden onclick="this.hidden=true"><div class="in" id="soldIn"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
 const BASE=110,STEP=10;
-let key='',guest='',seasons=[],sid=null,S=null,V=0,tab='auction',busy=false;
+let key='',guest='',seasons=[],sid=null,S=null,V=0,tab='auction',busy=false,pq='',pf='all',lastBid=null;
+// master list (admin only): players that can be added to any season
+let hv='seasons',master=null,mq='',aq='',editId=null;const sel=new Set();
 const $=id=>document.getElementById(id),val=id=>$(id).value.trim();
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=(url,method='GET',body)=>fetch('/api/'+url,{method,headers:{'Content-Type':'application/json','x-key':encodeURIComponent(key)},body:body&&JSON.stringify(body)});
-const say=m=>$('msg').textContent=m||'';
-const fail=()=>say('Could not reach the server. Try again.');
+let toastT;
+const say=(m,err)=>{const t=$('toast');clearTimeout(toastT);if(!m)return t.classList.remove('show');
+  t.className=err?'err':'';t.innerHTML=ic(err?'alert':'check')+'<span>'+esc(m)+'</span>';
+  requestAnimationFrame(()=>t.classList.add('show'));toastT=setTimeout(()=>t.classList.remove('show'),3500)};
+const fail=()=>say('Could not reach the server. Try again.',1);
 const squad=i=>S.players.filter(p=>p.team===i);
 const left=i=>S.teams[i].purse-squad(i).reduce((a,p)=>a+p.price,0);
 // keep BASE points for every other player the team still has to buy
@@ -50,63 +285,229 @@ const player=()=>S.players.find(p=>p.id===S.cur);
 const nextBid=()=>S.lead===null?BASE:S.bid+STEP;
 const can=i=>i!==S.lead&&nextBid()<=maxFor(i);
 const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
-const field=(id,label,type='text')=>`<input id="${id}" type="${type}" placeholder="${label}" aria-label="${label}">`;
-const pick_=(id,label,a)=>`<label>${label}<br><select id="${id}">${opts(a)}</select></label>`;
+const field=(id,label,type='text',ph='',extra='')=>`<label class="fld"><span>${label}</span><input id="${id}" type="${type}" placeholder="${ph}" ${type==='number'?'inputmode="numeric" min="1"':''}${type==='tel'?'inputmode="tel"':''} ${extra}></label>`;
+// escape text and wrap the first match of q in <mark>
+const hl=(text,q)=>{const t=String(text??'');q=String(q||'').trim();const i=q?t.toLowerCase().indexOf(q.toLowerCase()):-1;
+  return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+const pick_=(id,label,a)=>`<label class="fld"><span>${label}</span><select id="${id}">${opts(a)}</select></label>`;
+const initials=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const hue=i=>`hsl(${(i*137+150)%360} 55% 42%)`;
+const av=(name,i)=>`<span class="av" style="--tc:${i==null?'var(--pri)':hue(i)}">${esc(initials(name))}</span>`;
+const pct=(a,b)=>b?Math.max(0,Math.min(100,a/b*100)):0;
+const num=n=>Number(n||0).toLocaleString('en-IN');
+const I={
+  gavel:'<path d="m14 13-8.5 8.5a2.1 2.1 0 0 1-3-3L11 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  back:'<path d="m15 18-6-6 6-6"/>',
+  chev:'<path d="m9 18 6-6-6-6"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  sheet:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M10 9H8"/>',
+  pdf:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/>',
+  shuffle:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+  ball:'<circle cx="12" cy="12" r="10"/><path d="M7 4.5c2.5 4.5 2.5 10.5 0 15M17 4.5c-2.5 4.5-2.5 10.5 0 15"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+  vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  mute:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 async function enter(admin){
   try{
-    if(admin){key=val('pw');if(!(await api('login','POST')).ok){key='';return say('Wrong password.')}}
-    else{guest=val('gn');if(!guest)return say('Enter your name.')}
+    if(admin){key=val('pw');if(!(await api('login','POST')).ok){key='';return say('Wrong password.',1)}}
+    else{guest=val('gn');if(!guest)return say('Enter your name.',1)}
     seasons=await(await api('seasons')).json();say();render();
   }catch(e){fail()}
 }
-async function open_(id){sid=id;S=null;V=0;tab='auction';say();try{await load()}catch(e){fail()}}
+function logout(){key='';guest='';sid=null;S=null;V=0;master=null;hv='seasons';sel.clear();render()}
+async function delSeason(id){
+  const s=seasons.find(x=>x.id===id);if(!s)return;
+  const typed=prompt(`Delete the season "${s.name}"?\n\nIts teams, players, bids and results are removed permanently. Master-list players are kept.\n\nType the season name to confirm:`);
+  if(typed===null)return;
+  if(typed.trim()!==s.name.trim())return say('Season not deleted: the name did not match.',1);
+  try{const r=await api('seasons/'+id,'DELETE');if(!r.ok&&r.status!==404)return say('Season not deleted.',1);
+    seasons=seasons.filter(x=>x.id!==id);render();say(`"${s.name}" deleted.`)}catch(e){fail()}
+}
+function home(){sid=null;S=null;hv='seasons';say();render()}
+async function open_(id){sid=id;S=null;V=0;tab='auction';say();render();try{await load()}catch(e){fail()}}
 async function load(){
-  const id=sid,r=await api('seasons/'+id);if(!r.ok)throw Error();
+  const id=sid,r=await api('seasons/'+id);
+  if(r.status===404&&id===sid){seasons=seasons.filter(s=>s.id!==id);home();try{seasons=await(await api('seasons')).json();render()}catch(e){}return say('This season was deleted.',1)}
+  if(!r.ok)throw Error();
   const d=await r.json();
   if(id!==sid||d.version===V||(S&&['INPUT','SELECT'].includes(document.activeElement.tagName)))return;
+  const before=S&&new Map(S.players.map(p=>[p.id,p.status]));
   S=d.state;V=d.version;render();
+  // another screen sold or unsold a player since the last poll (even one this screen never saw on auction)
+  if(before){const ch=S.players.filter(p=>(p.status==='sold'||p.status==='unsold')&&before.has(p.id)&&before.get(p.id)!==p.status);if(ch.length)showResult(ch[ch.length-1])}
 }
 async function save(m){
-  busy=true;
+  busy=true;let ok=false;
   try{
     const r=await api('seasons/'+sid,'PUT',{state:S,version:V});
-    if(r.ok){V=(await r.json()).version;render();say(m)}
-    else{V=0;S=null;await load();say('Change not saved. Showing the latest data.')}
+    if(r.ok){V=(await r.json()).version;render();say(m);ok=true}
+    else{V=0;S=null;await load();say('Change not saved. Showing the latest data.',1)}
   }catch(e){V=0;S=null;fail()}
-  busy=false;
+  busy=false;return ok;
 }
 async function addSeason(){
-  const name=val('sn');if(!name)return say('Enter a season name.');
-  try{const r=await api('seasons','POST',{name});if(!r.ok)return say('Season not created.');
+  const name=val('sn');if(!name)return say('Enter a season name.',1);
+  try{const r=await api('seasons','POST',{name});if(!r.ok)return say('Season not created.',1);
     const {id}=await r.json();seasons.push({id,name});open_(id)}catch(e){fail()}
 }
 function addTeam(){
   const name=val('tn'),captain=val('tc'),purse=+val('tp'),size=+val('tm');
   if(busy)return;
-  if(!name||!captain||!(purse>0)||!(Number.isInteger(size)&&size>0)||purse<size*BASE)return say('Fill all team fields. Total points must be at least 110 for each player to buy.');
+  if(!name||!captain||!(purse>0)||!(Number.isInteger(size)&&size>0)||purse<size*BASE)return say('Fill all team fields. Total points must be at least 110 for each player to buy.',1);
   const i=S.teams.findIndex(t=>t.name===name),t={name,captain,purse,size};
-  if(i<0)S.teams.push(t);else if(size<squad(i).length||purse-(S.teams[i].purse-left(i))<(size-squad(i).length)*BASE)return say('Too few points or places for the players already bought and still needed.');else S.teams[i]=t;
+  if(i<0)S.teams.push(t);else if(size<squad(i).length||purse-(S.teams[i].purse-left(i))<(size-squad(i).length)*BASE)return say('Too few points or places for the players already bought and still needed.',1);else S.teams[i]=t;
   save('Team saved.');
 }
-function addPlayer(){
-  const p={name:val('pn'),city:val('pc'),mobile:val('pm'),role:val('pr'),bat:val('pb'),bowl:val('pw2'),base:BASE};
-  if(busy)return;
-  if(!p.name||!p.city||!/^\+?[0-9 ]{10,15}$/.test(p.mobile))return say('Enter name, city, a valid mobile number.');
-  S.players.push({...p,id:Date.now(),status:'waiting',team:null,price:0});save(p.name+' added.');
+function editTeam(i){const t=S.teams[i];$('tn').value=t.name;$('tc').value=t.captain;$('tp').value=t.purse;$('tm').value=t.size;$('tn').scrollIntoView({behavior:'smooth',block:'center'});$('tc').focus()}
+const ROLES=['Batsman','Bowler','All-rounder','Wicketkeeper'],BATS=['Right hand','Left hand'],BOWLS=['None','Right arm','Left arm'];
+const mob=s=>String(s||'').replace(/[\s-]/g,'');
+const readP=()=>({name:val('pn'),city:val('pc'),mobile:val('pm'),role:val('pr'),bat:val('pb'),bowl:val('pw2')});
+const validP=p=>p.name&&p.city&&/^\+?\d{10,15}$/.test(mob(p.mobile));
+async function loadMaster(){const r=await api('players');if(!r.ok)throw Error();master=await r.json()}
+async function ensureMaster(){if(master)return;try{await loadMaster()}catch(e){master=[];fail()}render()}
+function setHome(h){hv=h;editId=null;say();render();window.scrollTo({top:0});if(h==='master')ensureMaster()}
+// create players in the master list; returns the new ids
+async function createMaster(list){
+  const r=await api('players','POST',{players:list});if(!r.ok)throw Error();return r.json();
 }
+async function saveMaster(){
+  const p=readP();if(!validP(p))return say('Enter name, city and a valid mobile number.',1);
+  try{
+    if(editId){
+      const r=await api('players/'+editId,'PUT',p);
+      if(r.status===409)return say('Another player already has this mobile number.',1);
+      if(!r.ok)return say('Player not saved.',1);
+    }else if(!(await createMaster([p])).added)return say('A player with this mobile number is already in the master list.',1);
+    const was=editId;editId=null;await loadMaster();render();say(p.name+(was?' updated.':' added to the master list.'));
+  }catch(e){fail()}
+}
+function editMaster(id){editId=id;render();const m=master.find(x=>x.id===id);
+  [['pn','name'],['pc','city'],['pm','mobile'],['pr','role'],['pb','bat'],['pw2','bowl']].forEach(([f,k])=>$(f).value=m[k]);
+  $('pn').scrollIntoView({behavior:'smooth',block:'center'});$('pn').focus()}
+async function delMaster(id){
+  const m=master.find(x=>x.id===id);if(!m||!confirm(`Delete ${m.name} from the master list?\nSeasons that already have this player keep them.`))return;
+  try{if(!(await api('players/'+id,'DELETE')).ok)return say('Player not deleted.',1);sel.delete(id);await loadMaster();render();say(m.name+' deleted.')}catch(e){fail()}
+}
+async function importFile(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  try{
+    const wb=XLSX.read(await f.arrayBuffer()),raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    const get=(r,...keys)=>{for(const k of Object.keys(r))if(keys.includes(k.trim().toLowerCase()))return String(r[k]).trim();return ''};
+    const list=raw.map(r=>({name:get(r,'name','player','player name'),city:get(r,'city','town','village'),mobile:get(r,'mobile','mobile number','phone','phone number'),role:get(r,'role'),bat:get(r,'batting','bat'),bowl:get(r,'bowling','bowl')}));
+    if(!list.length)return say('No rows found in that file.',1);
+    const d=await createMaster(list);await loadMaster();render();
+    say(`${d.added} added`+(d.duplicates?`, ${d.duplicates} already in the list`:'')+(d.invalid?`, ${d.invalid} skipped (missing name, city or mobile)`:'')+'.',!d.added);
+  }catch(e){say('Could not read that file. Use the Excel template.',1)}
+}
+function template(){
+  const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([['Name','City','Mobile','Role','Batting','Bowling'],['Ravi Kumar','Guntur','9876543210','All-rounder','Right hand','Right arm']]),'Players');
+  XLSX.writeFile(b,'players-template.xlsx');
+}
+// season roster: copy master players into the season so results never change if the master entry is edited
+const inSeasonKeys=()=>new Set(S.players.flatMap(p=>[p.mid,mob(p.mobile)]).filter(Boolean));
+function addToSeason(ids){
+  if(busy)return;const have=inSeasonKeys(),t=Date.now();let n=0;
+  ids.forEach(id=>{const m=master.find(x=>x.id===id);if(!m||have.has(m.id)||have.has(mob(m.mobile)))return;
+    S.players.push({id:t+n,mid:m.id,name:m.name,city:m.city,mobile:m.mobile,role:m.role,bat:m.bat,bowl:m.bowl,base:BASE,status:'waiting',team:null,price:0});n++});
+  ids.forEach(id=>sel.delete(id));
+  if(!n)return say('Those players are already in this season.',1);
+  save(`${n} player${n>1?'s':''} added to the season.`);
+}
+async function createAndAdd(){
+  const p=readP();if(busy)return;if(!validP(p))return say('Enter name, city and a valid mobile number.',1);
+  try{const d=await createMaster([p]);if(!d.added)return say('This mobile number is already in the master list. Pick the player from the list.',1);
+    await loadMaster();addToSeason(d.ids)}catch(e){fail()}
+}
+function removeFromSeason(id){
+  const p=S.players.find(x=>x.id===id);if(busy||!p)return;
+  if(p.status==='sold'||S.cur===id)return say('Sold players and the player under auction cannot be removed.',1);
+  if(!confirm(`Remove ${p.name} from this season?`))return;
+  S.players=S.players.filter(x=>x.id!==id);save(p.name+' removed from the season.');
+}
+// while typing a new player, show matching master-list players so nobody is entered twice
+function suggest(){
+  const box=$('sugg');if(!box||!master)return;
+  const n=val('pn'),m=mob(val('pm'));
+  const hits=master.filter(x=>x.id!==editId&&((n.length>=2&&x.name.toLowerCase().includes(n.toLowerCase()))||(m.length>=4&&mob(x.mobile).includes(m)))).slice(0,5);
+  if(!hits.length)return box.innerHTML='';
+  const exact=m.length>=10&&hits.some(x=>mob(x.mobile)===m),have=sid&&S?inSeasonKeys():null;
+  box.innerHTML=`<div class="sugg${exact?' warn':''}"><div class="sugg-h">${ic('alert')}<span><b>${exact?'This mobile number is already in the master list':'Already in the master list?'}</b><span class="small" style="display:block">${have?'Tap Add to put them in this season. No need to create them again.':'Edit the existing player instead of adding them again.'}</span></span></div>
+    ${hits.map(x=>`<div class="sugg-r">${av(x.name)}<span style="flex:1;min-width:0"><b>${hl(x.name,n)}</b><span class="mut small" style="display:block">${esc(x.city)} · ${hl(x.mobile,m.length>=4?m:'')} · ${esc(x.role)}</span></span>${have?(have.has(x.id)||have.has(mob(x.mobile))?'<span class="chip sold">In season</span>':`<button type="button" class="btn sm pri" onclick="addFromSugg('${esc(x.id)}')">${ic('plus')}Add</button>`):`<button type="button" class="btn sm" onclick="editMaster('${esc(x.id)}')">${ic('edit')}Edit</button>`}</div>`).join('')}</div>`;
+}
+function addFromSugg(id){['pn','pc','pm'].forEach(f=>$(f).value='');addToSeason([id])}
+function toggleSel(id,on){on?sel.add(id):sel.delete(id);updSel()}
+function selectShown(){document.querySelectorAll('#alist .pick:not([hidden]) input').forEach(c=>{c.checked=true;sel.add(c.value)});updSel()}
+function updSel(){const b=$('addSel');if(b){b.disabled=!sel.size;b.querySelector('span').textContent=`Add selected (${sel.size})`}}
 function draw(){
   const pool=S.players.filter(p=>p.status!=='sold'&&p.status!=='unsold');
-  if(busy)return;if(!pool.length)return say('No players are waiting.');
+  if(busy)return;if(!pool.length)return say('No players are waiting.',1);
   S.cur=pool[Math.random()*pool.length|0].id;S.bid=0;S.lead=null;save();
 }
-function bid(i){if(busy||!can(i))return;S.bid=nextBid();S.lead=i;save()}
-function close_(sold){
+// bid a chosen amount for team i: at least the next valid bid, at most what the team can still spend
+function bid(i,amt){
+  if(busy||i===S.lead||S.cur==null)return;
+  if(amt<nextBid()||amt>maxFor(i))return say(`${S.teams[i].name} can bid ${num(nextBid())} to ${num(maxFor(i))}.`,1);
+  S.bid=amt;S.lead=i;save();
+}
+const INCS=[10,20,50,100];
+// amount buttons for a team: fixed raises over the current price (the base price before any bid), then Max
+const bidOpts=i=>{const cur=S.lead===null?BASE:S.bid,m=maxFor(i);
+  return [...INCS.map(x=>['+'+x,cur+x]),['Max',m]].map(([l,a])=>({l,a,ok:i!==S.lead&&a>=nextBid()&&a<=m}))};
+async function close_(sold){
   if(busy)return;const p=player();
   if(sold){p.status='sold';p.team=S.lead;p.price=S.bid}else p.status='unsold';
-  S.cur=null;S.lead=null;S.bid=0;save(p.name+(sold?' sold.':' is unsold.'));
+  S.cur=null;S.lead=null;S.bid=0;
+  if(await save())showResult(p);
 }
 function relist(){if(busy)return;S.players.forEach(p=>{if(p.status==='unsold')p.status='waiting'});save()}
+function showResult(p){
+  const sold=p.status==='sold',t=S.teams[p.team];
+  $('sold').classList.toggle('unsold',!sold);
+  $('soldIn').innerHTML=sold?`<div class="stamp">SOLD!</div><h2>${esc(p.name)}</h2><p>to <b>${esc(t?t.name:'')}</b> for <b>${num(p.price)}</b> points</p><p class="small" style="margin-top:22px">Tap anywhere to close</p>`
+    :`<div class="stamp">UNSOLD</div><h2>${esc(p.name)}</h2><p>No team bought this player.</p><p class="small" style="margin-top:22px">Tap anywhere to close</p>`;
+  $('sold').hidden=false;clearTimeout(showResult.t);showResult.t=setTimeout(()=>$('sold').hidden=true,sold?3200:2400);
+  play(sold?'sold':'unsold');
+}
+// sounds are synthesised with Web Audio, so there are no audio files to host
+let snd=true,AC=null;try{snd=localStorage.getItem('snd')!=='off'}catch(e){}
+const actx=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC};
+// browsers only allow audio after a tap, so unlock on the first one
+document.addEventListener('pointerdown',()=>{if(snd)actx()},{once:true});
+function tone(f,t,d,type='sine',v=.2,f2){
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05);
+}
+function knock(t){ // gavel: low thump plus a short wooden click
+  tone(170,t,.16,'sine',.55,55);
+  const n=AC.sampleRate*.04|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**4;
+  const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  src.buffer=b;f.type='bandpass';f.frequency.value=1800;g.gain.value=.5;src.connect(f).connect(g).connect(AC.destination);src.start(t);
+}
+function play(kind){
+  if(!snd||!actx())return;const t=AC.currentTime+.03;
+  if(kind==='sold'){knock(t);knock(t+.22);knock(t+.44);[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,t+.7+i*.1,.55,'triangle',.16))}
+  else{[392,349.23,311.13].forEach((f,i)=>tone(f,t+i*.26,.3,'triangle',.16));tone(261.63,t+.8,.8,'triangle',.16,196)}
+}
+function toggleSound(){snd=!snd;try{localStorage.setItem('snd',snd?'on':'off')}catch(e){}if(snd){actx();play('sold')}render()}
 const HEAD=['Name','City','Mobile','Role','Batting','Bowling','Price'];
 const rows=i=>squad(i).map(p=>[p.name,p.city,p.mobile,p.role,p.bat,p.bowl,p.price]);
 const file=i=>S.teams[i].name.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,25)||'team';
@@ -116,30 +517,129 @@ function excel(i){
 }
 function pdf(i){
   const d=new jspdf.jsPDF({orientation:'landscape'}),t=S.teams[i];
-  d.text(`${t.name} (Captain: ${t.captain})`,14,14);d.autoTable({head:[HEAD],body:rows(i),startY:20});d.save(file(i)+'.pdf');
+  d.text(`${t.name} (Captain: ${t.captain})`,14,14);d.autoTable({head:[HEAD],body:rows(i),startY:20,headStyles:{fillColor:[11,107,71]}});d.save(file(i)+'.pdf');
+}
+function setTab(t){tab=t;say();render();window.scrollTo({top:0});if(t==='players')ensureMaster()}
+function filterRows(list,q,f,none){
+  q=q.toLowerCase();let n=0;
+  document.querySelectorAll(list).forEach(r=>{const ok=(!f||f==='all'||r.dataset.s===f)&&r.dataset.q.includes(q);r.hidden=!ok;n+=ok;
+    r.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=hl(e.dataset.t,q))});
+  const e=$(none);if(e)e.hidden=!!n;
+}
+function filterPlayers(){
+  filterRows('#plist tbody tr',pq,pf,'pnone');
+  document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===pf));
+}
+const qOf=p=>esc((p.name+' '+p.city+' '+p.role+' '+p.mobile).toLowerCase());
+const searchBox=(v,fn,ph)=>`<label class="search">${ic('search')}<input type="search" placeholder="${ph}" value="${esc(v)}" oninput="${fn}" aria-label="${ph}"></label>`;
+const playerForm=(submit,label)=>`<form class="form" onsubmit="event.preventDefault();${submit}">${field('pn','Player name','text','Full name','autocomplete="off" oninput="suggest()"')}${field('pc','City','text','e.g. Guntur')}${field('pm','Mobile number','tel','10-digit number','autocomplete="off" oninput="suggest()"')}<div id="sugg" class="full" aria-live="polite"></div>${pick_('pr','Role',ROLES)}${pick_('pb','Batting',BATS)}${pick_('pw2','Bowling',BOWLS)}<button class="btn pri full">${ic(editId?'check':'plus')}${label}</button>${editId?`<button type="button" class="btn full" onclick="editId=null;render()">Cancel</button>`:''}</form>`;
+
+function viewLanding(){
+  return `<section class="hero"><div><span class="chip live" style="margin-bottom:14px">Live auction</span><h1>Build your dream squad, one bid at a time.</h1><p>Follow every bid in real time on your phone or laptop, or run the auction as the auctioneer.</p></div>
+    <div class="art" aria-hidden="true"><img src="/icon.svg" alt=""><div class="fl f1">${ic('gavel')}<span><small>Current bid</small><b>1,250</b></span></div><div class="fl f2"><span class="stampm">SOLD</span><span><small>to</small>Guntur Tigers</span></div></div></section>
+  <div class="enter">
+    <div class="card"><div class="ic">${ic('eye')}</div><h2>Watch the auction</h2><p class="sub">No account needed. Just tell us your name.</p>
+      <form onsubmit="event.preventDefault();enter()">${field('gn','Your name','text','e.g. Ravi Kumar')}<button class="btn pri block">${ic('chev')}Enter as guest</button></form></div>
+    <div class="card"><div class="ic">${ic('lock')}</div><h2>Auctioneer</h2><p class="sub">Manage seasons, teams, players and live bids.</p>
+      <form onsubmit="event.preventDefault();enter(true)"><label class="fld"><span>Admin password</span><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"></label><button class="btn block">${ic('shield')}Log in as admin</button></form></div>
+  </div>`;
+}
+function viewSeasons(){
+  return `<div class="ph"><div><h1>${key?'Seasons':'Welcome, '+esc(guest)}</h1><p>${key?'Open a season to run its auction.':'Choose a season to watch live.'}</p></div></div>
+  ${seasons.length?`<div class="grid">${seasons.map(s=>`<div class="card season"><button class="open" onclick="open_('${esc(s.id)}')"><span class="ic">${ic('trophy')}</span><span style="min-width:0"><b>${esc(s.name)}</b><span class="mut small">${key?'Manage auction':'Watch live'}</span></span><span class="go">${ic('chev')}</span></button>${key?`<button class="btn icon ghost danger" onclick="delSeason('${esc(s.id)}')" title="Delete season" aria-label="Delete season ${esc(s.name)}">${ic('trash')}</button>`:''}</div>`).join('')}</div>`
+  :`<div class="card empty"><div class="ill">${ic('cal')}</div><h3>No seasons yet</h3><p>${key?'Create your first season below.':'Check back when the auctioneer has set one up.'}</p></div>`}
+  ${key?`<div class="card" style="margin-top:14px"><h2>${ic('plus')}New season</h2><p class="sub">Each season keeps its own teams, players and results.</p><form class="form" onsubmit="event.preventDefault();addSeason()">${field('sn','Season name','text','e.g. Summer League 2027')}<button class="btn pri">${ic('plus')}Create season</button></form></div>`:''}`;
+}
+function viewMaster(){
+  if(!master)return `<div class="card empty"><div class="ill">${ic('users')}</div><h3>Loading master list…</h3></div>`;
+  const ed=editId&&master.find(x=>x.id===editId);
+  return `<div class="ph"><div><h1>Master list</h1><p>Every player you can add to a season. Add them once, reuse them every season.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn">${ic('sheet')}Import Excel<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(this)"></label><button class="btn ghost" onclick="template()">${ic('pdf')}Template</button></div></div>
+  <div class="split"><div class="card"><h2>${ic(ed?'edit':'plus')}${ed?'Edit '+esc(ed.name):'Add a player'}</h2><p class="sub">Mobile numbers are only visible to admins and must be unique.</p>${playerForm('saveMaster()',ed?'Save changes':'Add to master list')}</div>
+  <div class="card"><h2>${ic('users')}Players <span class="chip">${master.length}</span></h2>
+    ${master.length?`<div class="toolbar">${searchBox(mq,"mq=this.value;filterRows('#mlist tbody tr',mq,'','mnone')",'Search name, city, role or mobile')}</div>
+    <table class="cards" id="mlist"><thead><tr><th>Player<th>City<th>Mobile<th>Role<th></tr></thead><tbody>${master.map(m=>`<tr data-q="${qOf(m)}"><td class="c-main"><span class="pcell">${av(m.name)}<span data-t="${esc(m.name)}">${esc(m.name)}</span></span><td class="c-x" data-t="${esc(m.city)}">${esc(m.city)}<td class="c-x" data-t="${esc(m.mobile)}">${esc(m.mobile)}<td class="c-x">${esc(m.role)}<span class="mut small c-sub">${esc(m.bat)}${m.bowl!=='None'?' · '+esc(m.bowl):''}</span><td class="c-st"><span class="rowacts"><button class="btn sm ghost" onclick="editMaster('${esc(m.id)}')" aria-label="Edit ${esc(m.name)}">${ic('edit')}</button><button class="btn sm ghost danger" onclick="delMaster('${esc(m.id)}')" aria-label="Delete ${esc(m.name)}">${ic('trash')}</button></span></tr>`).join('')}</tbody></table>
+    <p class="mut empty" id="mnone" hidden>No players match.</p>`
+    :`<div class="empty"><div class="ill">${ic('user')}</div><h3>No players yet</h3><p>Add players one by one, or import an Excel sheet using the template.</p></div>`}</div></div>`;
+}
+function viewAuction(){
+  const sold=S.players.filter(p=>p.status==='sold'),unsold=S.players.filter(p=>p.status==='unsold').length;
+  const waiting=S.players.length-sold.length-unsold-(S.cur!=null?1:0),spent=sold.reduce((a,p)=>a+p.price,0);
+  const stats=`<div class="stats">${[['Sold',sold.length],['Waiting',Math.max(0,waiting)],['Unsold',unsold],['Points spent',num(spent)]].map(([l,v])=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const recent=sold.slice(-5).reverse();
+  const recentCard=recent.length?`<div class="card recent"><h2>${ic('trophy')}Latest sales</h2><ul style="margin-top:8px">${recent.map(p=>`<li>${av(S.teams[p.team]?.name,p.team)}<span><b>${esc(p.name)}</b><span class="mut small" style="display:block">${esc(S.teams[p.team]?.name)}</span></span><span class="pr">${num(p.price)}</span></li>`).join('')}</ul></div>`:'';
+  const p=player();
+  if(!p)return stats+`<div class="auction"><div class="card empty"><div class="ill">${ic('ball')}</div><h3>Waiting for the next player</h3><p>${key?(waiting>0?`${waiting} player${waiting>1?'s':''} ready to go under the hammer.`:'No players waiting. Add players or bring back the unsold ones.'):'The next player will appear here when bidding starts.'}</p>
+    ${key?`<div class="actions" style="max-width:480px;margin-inline:auto"><button class="btn pri" onclick="draw()">${ic('shuffle')}Draw next player</button><button class="btn" onclick="relist()" ${unsold?'':'disabled'}>${ic('undo')}Bring back unsold</button></div>`:''}</div>${recentCard}</div>`;
+  const cur=S.lead===null?BASE:S.bid,lt=S.lead!==null?S.teams[S.lead]:null;
+  const bumped=lastBid!==null&&lastBid!==cur;lastBid=cur;
+  const board=`<div class="board"><div class="top"><span class="lbl">Player under auction</span><span class="chip live">Live</span></div>
+    <div class="pl"><span class="av">${esc(initials(p.name))}</span><div style="min-width:0"><h2>${esc(p.name)}</h2><div class="meta"><span class="chip">${esc(p.role)}</span><span class="chip">${esc(p.city)}</span><span class="chip">${esc(p.bat)} bat</span>${p.bowl&&p.bowl!=='None'?`<span class="chip">${esc(p.bowl)} bowl</span>`:''}</div></div></div>
+    <div class="price"><div><div class="lbl">${lt?'Current bid':'Base price'}</div><div class="bid${bumped?' bump':''}">${num(cur)}</div></div>
+    ${lt?`<div class="leader">${av(lt.name,S.lead)}<div><small>Leading</small><b>${esc(lt.name)}</b></div></div>`:`<div class="leader"><div><small>Status</small><b>Awaiting first bid</b></div></div>`}</div></div>`;
+  const ctrl=key?`<div><div class="hint"><h2 style="font-size:1.05rem">Place a bid</h2><span class="chip">${S.lead===null?'Base price':'Current bid'}: <b>${num(S.lead===null?BASE:S.bid)}</b></span></div>
+    <div class="bids">${S.teams.map((t,i)=>`<div class="tb${i===S.lead?' lead':can(i)?'':' out'}" style="--tc:${hue(i)}">${av(t.name,i)}<span><b>${esc(t.captain)}</b><small>${esc(t.name)}</small></span><span class="mx">${i===S.lead?'<b>Leading</b>':`max<b>${num(maxFor(i))}</b>`}</span><span class="meter"><i style="width:${pct(left(i),t.purse)}%"></i></span>
+      ${i===S.lead?'':`<div class="incs" role="group" aria-label="Bid for ${esc(t.name)}">${bidOpts(i).map(o=>`<button class="inc${o.l==='Max'?' max':''}" onclick="bid(${i},${o.a})" ${o.ok?'':'disabled'} aria-label="Bid ${o.a} for ${esc(t.name)}"><b>${o.l}</b><small>${num(o.a)}</small></button>`).join('')}</div>`}</div>`).join('')||'<div class="card empty">Add teams first.</div>'}</div>
+    <div class="actions"><button class="btn pri" onclick="close_(true)" ${S.lead===null?'disabled':''}>${ic('gavel')}<span>Sold<span class="hide-m">${lt?' to '+esc(lt.name):''}</span></span></button><button class="btn danger" onclick="close_(false)">${ic('x')}Unsold</button></div></div>`
+    :`<div class="stack"><div class="card"><h2>${ic('users')}Team purses</h2><div class="stack" style="margin-top:12px">${S.teams.map((t,i)=>`<div style="--tc:${hue(i)}"><div style="display:flex;justify-content:space-between;gap:8px;font-size:.9rem;margin-bottom:6px"><b>${esc(t.name)}</b><span class="mut">${num(left(i))} left</span></div><div class="meter"><i style="width:${pct(left(i),t.purse)}%"></i></div></div>`).join('')}</div></div>${recentCard}</div>`;
+  return stats+`<div class="auction live">${board}${ctrl}</div>`;
+}
+function viewSquads(){
+  if(!S.teams.length)return `<div class="card empty"><div class="ill">${ic('users')}</div><h3>No teams yet</h3><p>${key?'Add teams in the Teams tab.':'Teams will appear once the auctioneer adds them.'}</p></div>`;
+  return `<div class="grid">${S.teams.map((t,i)=>{const sq=squad(i);return `<div class="card team" style="--tc:${hue(i)}"><div class="hd">${av(t.name,i)}<div style="min-width:0"><b>${esc(t.name)}</b><span class="mut small">Captain ${esc(t.captain)}</span></div></div>
+    <div class="bd"><div class="kv"><div><b>${sq.length}/${t.size}</b><span>Players</span></div><div><b>${num(left(i))}</b><span>Points left</span></div><div><b>${num(maxFor(i))}</b><span>Max bid</span></div></div>
+    <div class="meter"><i style="width:${pct(t.purse-left(i),t.purse)}%"></i></div><div class="mut small" style="margin-top:4px">${num(t.purse-left(i))} of ${num(t.purse)} points spent</div>
+    ${sq.length?`<ul class="roster">${sq.map(p=>`<li><span><b>${esc(p.name)}</b><span class="mut small" style="display:block">${esc(p.role)}</span></span><span class="pr">${num(p.price)}</span></li>`).join('')}</ul>`:'<p class="mut small" style="margin:12px 0 0">No players bought yet.</p>'}</div>
+    ${key?`<div class="ft"><button class="btn sm" onclick="excel(${i})">${ic('sheet')}Excel</button><button class="btn sm" onclick="pdf(${i})">${ic('pdf')}PDF</button></div>`:''}</div>`}).join('')}</div>`;
+}
+function viewTeams(){
+  return `<div class="split"><div class="card"><h2>${ic('plus')}Add or update a team</h2><p class="sub">Use an existing team name to update it. Each player costs at least ${BASE} points.</p>
+    <form class="form" onsubmit="event.preventDefault();addTeam()">${field('tn','Team name','text','e.g. Guntur Tigers')}${field('tc','Captain name','text','e.g. Mahesh')}${field('tp','Total bid points','number','e.g. 2000')}${field('tm','Players to buy','number','e.g. 11')}<button class="btn pri full">${ic('check')}Save team</button></form></div>
+    <div class="card tl"><h2>${ic('users')}Teams <span class="chip">${S.teams.length}</span></h2>${S.teams.length?`<ul style="margin-top:6px">${S.teams.map((t,i)=>`<li style="--tc:${hue(i)}">${av(t.name,i)}<span style="min-width:0;flex:1"><b>${esc(t.name)}</b><span class="mut small" style="display:block">${esc(t.captain)} · ${num(t.purse)} pts · ${t.size} players · max bid ${num(maxFor(i))}</span></span><button class="btn sm ghost" onclick="editTeam(${i})" aria-label="Edit ${esc(t.name)}">${ic('edit')}</button></li>`).join('')}</ul>`:'<p class="mut">No teams yet.</p>'}</div></div>`;
+}
+function viewPlayers(){
+  const counts={all:S.players.length};S.players.forEach(p=>counts[p.status]=(counts[p.status]||0)+1);
+  const have=master&&inSeasonKeys(),avail=master?master.filter(m=>!have.has(m.id)&&!have.has(mob(m.mobile))):[];
+  [...sel].forEach(id=>{if(!avail.some(m=>m.id===id))sel.delete(id)});
+  const picker=!master?`<div class="empty"><h3>Loading master list…</h3></div>`
+    :!master.length?`<div class="empty"><div class="ill">${ic('users')}</div><h3>Master list is empty</h3><p>Add players to the master list first, or create one below.</p><button class="btn" onclick="home();setHome('master')">${ic('users')}Open master list</button></div>`
+    :!avail.length?`<div class="empty"><div class="ill">${ic('check')}</div><h3>Everyone is in</h3><p>All ${master.length} master-list players are in this season.</p></div>`
+    :`<div class="toolbar">${searchBox(aq,"aq=this.value;filterRows('#alist .pick',aq,'','anone')",'Search master list')}</div>
+      <div class="selbar"><button class="btn sm ghost" onclick="selectShown()">${ic('check')}Select shown</button><button class="btn sm pri" id="addSel" onclick="addToSeason([...sel])" ${sel.size?'':'disabled'}>${ic('plus')}<span>Add selected (${sel.size})</span></button></div>
+      <div id="alist" class="picks">${avail.map(m=>`<label class="pick" data-q="${qOf(m)}"><input type="checkbox" value="${esc(m.id)}" ${sel.has(m.id)?'checked':''} onchange="toggleSel(this.value,this.checked)">${av(m.name)}<span style="min-width:0;flex:1"><b data-t="${esc(m.name)}">${esc(m.name)}</b><span class="mut small" style="display:block">${esc(m.city)} · ${esc(m.role)}</span></span><button type="button" class="btn sm" onclick="event.preventDefault();addToSeason(['${esc(m.id)}'])" aria-label="Add ${esc(m.name)}">${ic('plus')}<span class="hide-m">Add</span></button></label>`).join('')}</div>
+      <p class="mut empty" id="anone" hidden>No players match.</p>`;
+  return `<div class="split"><div class="stack"><div class="card"><h2>${ic('users')}Add from master list ${master?`<span class="chip">${avail.length} available</span>`:''}</h2><p class="sub">Pick players to put into this season's auction at base price ${BASE}.</p>${picker}</div>
+    <details class="card"><summary><h2 style="display:inline-flex">${ic('plus')}Create a new player</h2></summary><p class="sub">Saved to the master list and added to this season.</p>${playerForm('createAndAdd()','Create and add to season')}</details></div>
+    <div class="card"><h2>${ic('user')}In this season <span class="chip">${S.players.length}</span></h2>
+    ${S.players.length?`<div class="toolbar">${searchBox(pq,'pq=this.value;filterPlayers()','Search name, city or role')}
+    <div class="filters">${['all','waiting','sold','unsold'].map(f=>`<button data-f="${f}" onclick="pf='${f}';filterPlayers()">${f[0].toUpperCase()+f.slice(1)} ${counts[f]||0}</button>`).join('')}</div></div>
+    <table class="cards" id="plist"><thead><tr><th>Player<th>City<th>Mobile<th>Role<th>Status</tr></thead><tbody>${S.players.map(p=>`<tr data-s="${esc(p.status)}" data-q="${qOf(p)}"><td class="c-main"><span class="pcell">${av(p.name)}<span data-t="${esc(p.name)}">${esc(p.name)}</span></span><td class="c-x" data-t="${esc(p.city)}">${esc(p.city)}<td class="c-x" data-t="${esc(p.mobile)}">${esc(p.mobile)}<td class="c-x">${esc(p.role)}${p.status==='sold'?' · '+esc(S.teams[p.team]?.name)+' · '+num(p.price):''}<td class="c-st"><span class="rowacts"><span class="chip ${esc(p.status)}">${S.cur===p.id?'on auction':esc(p.status)}</span>${p.status!=='sold'&&S.cur!==p.id?`<button class="btn sm ghost danger" onclick="removeFromSeason(${p.id})" title="Remove from season" aria-label="Remove ${esc(p.name)} from season">${ic('x')}</button>`:''}</span></tr>`).join('')}</tbody></table>
+    <p class="mut empty" id="pnone" hidden>No players match.</p>`
+    :`<div class="empty"><div class="ill">${ic('user')}</div><h3>No players in this season</h3><p>Add players from the master list.</p></div>`}</div></div>`;
 }
 function render(){
-  const v=$('view');
-  if(!key&&!guest)return v.innerHTML=`<div class="box"><h2>Watch the auction</h2><div class="row">${field('gn','Your name')}<button class="go" onclick="enter()">Enter as guest</button></div></div><div class="box"><h2>Admin</h2><div class="row">${field('pw','Password','password')}<button onclick="enter(true)">Log in</button></div></div>`;
-  if(!sid)return v.innerHTML=`<h2>${key?'Seasons':'Welcome, '+esc(guest)+'. Choose a season'}</h2><div class="row">${seasons.map(s=>`<button onclick="open_('${s.id}')">${esc(s.name)}</button>`).join('')||'No seasons yet.'}</div>${key?`<h2>New season</h2><div class="row">${field('sn','Season name')}<button class="go" onclick="addSeason()">Create season</button></div>`:''}`;
-  if(!S)return;
-  const tabs=key?['auction','squads','teams','players']:['auction','squads'];
-  let body='';
-  if(tab==='auction'){
-    const p=player();
-    body=p?`<div class="board"><h2 style="margin:0">${esc(p.name)}, ${esc(p.city)}</h2><div>${esc(p.role)}, ${esc(p.bat)} bat, bowling: ${esc(p.bowl)}</div><div class="bid">${S.lead===null?BASE:S.bid}</div><div>${S.lead===null?'No bids yet':esc(S.teams[S.lead].name)+' leads'}</div></div>`+(key?`<p>Tap a captain to bid ${nextBid()}</p><div class="row">${S.teams.map((t,i)=>`<button onclick="bid(${i})" ${can(i)?'':'disabled'}>${esc(t.captain)} (${esc(t.name)})<br><span class="mut">${left(i)} left, max ${maxFor(i)}</span></button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="go" onclick="close_(true)" ${S.lead===null?'disabled':''}>Sold</button><button onclick="close_(false)">Unsold</button></div>`:'')
-    :`<div class="box">Waiting for the next player.</div>`+(key?'<div class="row"><button class="go" onclick="draw()">Draw next player</button><button onclick="relist()">Bring back unsold</button></div>':'');
-  }else if(tab==='squads'){
-    body=S.teams.map((t,i)=>`<div class="box"><b>${esc(t.name)}</b>, captain ${esc(t.captain)}<div class="mut">${left(i)} of ${t.purse} left, ${squad(i).length} of ${t.size} players, max bid ${maxFor(i)}</div><ul>${squad(i).map(p=>`<li>${esc(p.name)} (${esc(p.role)}): ${p.price}</li>`).join('')}</ul>${key?`<button onclick="excel(${i})">Download Excel</button> <button onclick="pdf(${i})">Download PDF</button>`:''}</div>`).join('')||'<div class="box">No teams yet.</div>';
-  }else if(tab==='teams'){
-    body=`<h2>Add or update a team</h2><div class="row">${field('tn','Team name')}${field('tc','Captain name')}${field('tp','Total bid points','number')}${field('tm','Players to buy','number')}<button class="go" onclick="addTeam()">Save team</button></div>${S.teams.map(t=>`<p>${esc(t.name)}: ${esc(t.captain)}, total ${t.purse}, players to buy ${t.size}, current max bid ${maxFor(S.teams.indexOf(t))}</p>`).join('')}`;
-  }else{
-    body=`<h2>Add a player</h2><div class="row">${field('pn','Player name')}${field('pc','City')}${field('pm','Mobile number','tel')}${pick_('pr','Role',['Batsman','Bowler','All-rounder','Wicketkeeper'])}${pick_('pb','Batting',['Right hand','Left hand'])}${pick_('pw2','Bowling',['None','Right arm','Left arm'])}<button class="go" onclick="addPlayer()">Add player</button></div><div class="wide"><table><tr><th>Name<th>City<th>Mobile<th>Role<th>Status</tr>${S.players.map(p=>`<tr><td>${esc(p.name)}<td>${esc(p.city)}<td>${esc(p.mobile)}<td>${esc(p.role)}<td>${esc(p.status)}</tr>`).join('')}</table></div>`;
-  }
-  v.innerHTML=`<p><button onclick="sid=null;S=null;say();render()">All seasons</button></p><div class="row">${tabs.map(t=>`<button class="${t===tab?'on':''}" onclick="tab='${t}';say();render()">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>${body}`;
+  const v=$('view'),inSeason=!!(sid&&(key||guest)),sn=inSeason&&seasons.find(s=>s.id===sid);
+  $('sub').textContent=sn?sn.name:'Live bidding for your league';
+  $('acts').innerHTML=(inSeason?`<button class="btn sm ghost" onclick="home()">${ic('back')}<span class="hide-m">Seasons</span></button><button class="btn sm ghost snd${snd?' on':''}" onclick="toggleSound()" aria-pressed="${snd}" title="Sound for sold and unsold">${ic(snd?'vol':'mute')}<span class="hide-m">Sound ${snd?'on':'off'}</span></button>`:'')
+    +(key||guest?`<span class="who"><span><span class="tag">${key?'Admin':'Guest'}</span> <span class="nm">${key?'':esc(guest)}</span></span><button class="btn icon ghost" onclick="logout()" title="Log out" aria-label="Log out">${ic('out')}</button></span>`:'');
+  const homeTabs=key&&!sid;
+  const tabs=homeTabs?[['seasons','Seasons','trophy'],['master','Master list','users']]:key?[['auction','Auction','gavel'],['squads','Squads','users'],['teams','Teams','shield'],['players','Players','user']]:[['auction','Auction','gavel'],['squads','Squads','users']];
+  const cur=homeTabs?hv:tab,go=homeTabs?'setHome':'setTab';
+  const showTabs=homeTabs||(inSeason&&S);
+  const nav=cls=>`<nav class="tabs ${cls}" role="tablist">${tabs.map(([t,l,i])=>`<button class="tab" role="tab" aria-selected="${t===cur}" onclick="${go}('${t}')">${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
+  $('tabsTop').hidden=!showTabs;$('tabsTop').innerHTML=showTabs?nav(''):'';
+  $('tabsBottom').innerHTML=showTabs?nav('bottom'):'';
+  document.body.classList.toggle('hasnav',!!showTabs);
+  if(!key&&!guest)return v.innerHTML=viewLanding();
+  if(!sid){v.innerHTML=key&&hv==='master'?viewMaster():viewSeasons();if($('mlist'))filterRows('#mlist tbody tr',mq,'','mnone');return}
+  if(!S)return v.innerHTML=`<div class="card empty"><div class="ill">${ic('ball')}</div><h3>Loading season…</h3></div>`;
+  if(tab!=='auction')lastBid=null;
+  v.innerHTML=tab==='auction'?viewAuction():tab==='squads'?viewSquads():tab==='teams'?viewTeams():viewPlayers();
+  if(tab==='players'&&S.players.length){filterPlayers();if($('alist'))filterRows('#alist .pick',aq,'','anone')}
 }
 render();
-setInterval(()=>{if(sid&&!busy)load().catch(()=>{})},3000);
+const poll=()=>{if(sid&&!busy&&!document.hidden)load().catch(()=>{})};
+setInterval(poll,3000);document.addEventListener('visibilitychange',poll);
 </script>
 </body>
 </html>
