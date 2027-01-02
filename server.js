@@ -23,14 +23,16 @@ const cleanSchedule = b => {
 const pickOf = (list, v) => list.find(x => x.toLowerCase() === str(v).toLowerCase()) || list[0];
 // master-list player from untrusted input; null when required fields are missing
 const cleanPlayer = b => {
-  const p = { name: str(b.name), city: str(b.city), mobile: str(b.mobile).replace(/[\s-]/g, ''), role: pickOf(ROLES, b.role), bat: pickOf(BATS, b.bat), bowl: pickOf(BOWLS, b.bowl) };
+  const p = { name: str(b.name).replace(/\s+/g, ' '), city: str(b.city), mobile: str(b.mobile).replace(/[\s-]/g, ''), role: pickOf(ROLES, b.role), bat: pickOf(BATS, b.bat), bowl: pickOf(BOWLS, b.bowl) };
   return p.name && p.city && /^\+?\d{10,15}$/.test(p.mobile) ? p : null;
 };
 
 async function main() {
   const client = await MongoClient.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
   const db = client.db(MONGODB_DB), col = db.collection('seasons'), master = db.collection('players');
-  await master.createIndex({ mobile: 1 }, { unique: true });
+  // players may share a mobile number (family members); only the same name on the same number is a duplicate
+  await master.dropIndex('mobile_1').catch(() => {});
+  await master.createIndex({ mobile: 1, name: 1 }, { unique: true, collation: { locale: 'en', strength: 2 } });
   // viewers and chat expire on their own: viewers after 24h without a visit, messages after 7 days
   const viewers = db.collection('viewers'), chat = db.collection('chat');
   await viewers.createIndex({ season: 1, lastSeen: -1 });
@@ -222,7 +224,7 @@ async function main() {
     let ids = [];
     if (docs.length) {
       try { await master.insertMany(docs, { ordered: false }); }
-      catch (e) { if (e.code !== 11000 && !e.writeErrors) throw e; } // duplicate mobiles are skipped
+      catch (e) { if (e.code !== 11000 && !e.writeErrors) throw e; } // same name + mobile is skipped
       ids = (await master.find({ _id: { $in: docs.map(d => d._id) } }, { projection: { _id: 1 } }).toArray()).map(d => d._id);
     }
     res.json({ ids, added: ids.length, duplicates: docs.length - ids.length, invalid: input.length - docs.length });

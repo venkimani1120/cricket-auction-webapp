@@ -551,6 +551,7 @@ function editTeam(i){const t=S.teams[i];$('tn').value=t.name;$('tc').value=t.cap
 const ROLES=['Batsman','Bowler','All-rounder','Wicketkeeper'],BATS=['Right hand','Left hand'],BOWLS=['None','Right arm','Left arm'];
 const mob=s=>String(s||'').replace(/[\s-]/g,'');
 const readP=()=>({name:val('pn'),city:val('pc'),mobile:val('pm'),role:val('pr'),bat:val('pb'),bowl:val('pw2')});
+const pkey=p=>String(p.name||'').trim().replace(/\s+/g,' ').toLowerCase()+'|'+mob(p.mobile);
 const validP=p=>p.name&&p.city&&/^\+?\d{10,15}$/.test(mob(p.mobile));
 async function loadMaster(){const r=await api('players');if(!r.ok)throw Error();master=await r.json()}
 async function ensureMaster(){if(master)return;try{await loadMaster()}catch(e){master=[];fail()}render()}
@@ -564,9 +565,9 @@ async function saveMaster(){
   try{
     if(editId){
       const r=await api('players/'+editId,'PUT',p);
-      if(r.status===409)return say('Another player already has this mobile number.',1);
+      if(r.status===409)return say('A player with this name and mobile number already exists.',1);
       if(!r.ok)return say('Player not saved.',1);
-    }else if(!(await createMaster([p])).added)return say('A player with this mobile number is already in the master list.',1);
+    }else if(!(await createMaster([p])).added)return say('A player with this name and mobile number is already in the master list.',1);
     const was=editId;editId=null;await loadMaster();render();say(p.name+(was?' updated.':' added to the master list.'));
   }catch(e){fail()}
 }
@@ -593,10 +594,10 @@ function template(){
   XLSX.writeFile(b,'players-template.xlsx');
 }
 // season roster: copy master players into the season so results never change if the master entry is edited
-const inSeasonKeys=()=>new Set(S.players.flatMap(p=>[p.mid,mob(p.mobile)]).filter(Boolean));
+const inSeasonKeys=()=>new Set(S.players.flatMap(p=>[p.mid,pkey(p)]).filter(Boolean));
 function addToSeason(ids){
   if(busy)return;const have=inSeasonKeys(),t=Date.now();let n=0;
-  ids.forEach(id=>{const m=master.find(x=>x.id===id);if(!m||have.has(m.id)||have.has(mob(m.mobile)))return;
+  ids.forEach(id=>{const m=master.find(x=>x.id===id);if(!m||have.has(m.id)||have.has(pkey(m)))return;
     S.players.push({id:t+n,mid:m.id,name:m.name,city:m.city,mobile:m.mobile,role:m.role,bat:m.bat,bowl:m.bowl,base:BASE,status:'waiting',team:null,price:0});n++});
   ids.forEach(id=>sel.delete(id));
   if(!n)return say('Those players are already in this season.',1);
@@ -604,7 +605,7 @@ function addToSeason(ids){
 }
 async function createAndAdd(){
   const p=readP();if(busy)return;if(!validP(p))return say('Enter name, city and a valid mobile number.',1);
-  try{const d=await createMaster([p]);if(!d.added)return say('This mobile number is already in the master list. Pick the player from the list.',1);
+  try{const d=await createMaster([p]);if(!d.added)return say('This player is already in the master list. Pick them from the list.',1);
     await loadMaster();addToSeason(d.ids)}catch(e){fail()}
 }
 function removeFromSeason(id){
@@ -619,9 +620,9 @@ function suggest(){
   const n=val('pn'),m=mob(val('pm'));
   const hits=master.filter(x=>x.id!==editId&&((n.length>=2&&x.name.toLowerCase().includes(n.toLowerCase()))||(m.length>=4&&mob(x.mobile).includes(m)))).slice(0,5);
   if(!hits.length)return box.innerHTML='';
-  const exact=m.length>=10&&hits.some(x=>mob(x.mobile)===m),have=sid&&S?inSeasonKeys():null;
-  box.innerHTML=`<div class="sugg${exact?' warn':''}"><div class="sugg-h">${ic('alert')}<span><b>${exact?'This mobile number is already in the master list':'Already in the master list?'}</b><span class="small" style="display:block">${have?'Tap Add to put them in this season. No need to create them again.':'Edit the existing player instead of adding them again.'}</span></span></div>
-    ${hits.map(x=>`<div class="sugg-r">${av(x.name)}<span style="flex:1;min-width:0"><b>${hl(x.name,n)}</b><span class="mut small" style="display:block">${esc(x.city)} · ${hl(x.mobile,m.length>=4?m:'')} · ${esc(x.role)}</span></span>${have?(have.has(x.id)||have.has(mob(x.mobile))?'<span class="chip sold">In season</span>':`<button type="button" class="btn sm pri" onclick="addFromSugg('${esc(x.id)}')">${ic('plus')}Add</button>`):`<button type="button" class="btn sm" onclick="editMaster('${esc(x.id)}')">${ic('edit')}Edit</button>`}</div>`).join('')}</div>`;
+  const exact=m.length>=10&&hits.some(x=>pkey(x)===pkey({name:n,mobile:m})),have=sid&&S?inSeasonKeys():null;
+  box.innerHTML=`<div class="sugg${exact?' warn':''}"><div class="sugg-h">${ic('alert')}<span><b>${exact?'This player is already in the master list':'Already in the master list?'}</b><span class="small" style="display:block">${have?'Tap Add to put them in this season. No need to create them again.':'Edit the existing player instead of adding them again.'}</span></span></div>
+    ${hits.map(x=>`<div class="sugg-r">${av(x.name)}<span style="flex:1;min-width:0"><b>${hl(x.name,n)}</b><span class="mut small" style="display:block">${esc(x.city)} · ${hl(x.mobile,m.length>=4?m:'')} · ${esc(x.role)}</span></span>${have?(have.has(x.id)||have.has(pkey(x))?'<span class="chip sold">In season</span>':`<button type="button" class="btn sm pri" onclick="addFromSugg('${esc(x.id)}')">${ic('plus')}Add</button>`):`<button type="button" class="btn sm" onclick="editMaster('${esc(x.id)}')">${ic('edit')}Edit</button>`}</div>`).join('')}</div>`;
 }
 function addFromSugg(id){['pn','pc','pm'].forEach(f=>$(f).value='');addToSeason([id])}
 function toggleSel(id,on){on?sel.add(id):sel.delete(id);updSel()}
@@ -855,7 +856,7 @@ function viewMaster(){
   const ed=editId&&master.find(x=>x.id===editId);
   return `<div class="ph"><div><h1>Master list</h1><p>Every player you can add to a season. Add them once, reuse them every season.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn">${ic('sheet')}Import Excel<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(this)"></label><button class="btn ghost" onclick="template()">${ic('pdf')}Template</button></div></div>
-  <div class="split"><div class="card"><h2>${ic(ed?'edit':'plus')}${ed?'Edit '+esc(ed.name):'Add a player'}</h2><p class="sub">Mobile numbers are only visible to admins and must be unique.</p>${playerForm('saveMaster()',ed?'Save changes':'Add to master list')}</div>
+  <div class="split"><div class="card"><h2>${ic(ed?'edit':'plus')}${ed?'Edit '+esc(ed.name):'Add a player'}</h2><p class="sub">Mobile numbers are only visible to admins. Players can share a number.</p>${playerForm('saveMaster()',ed?'Save changes':'Add to master list')}</div>
   <div class="card"><h2>${ic('users')}Players <span class="chip">${master.length}</span></h2>
     ${master.length?`<div class="toolbar">${searchBox(mq,"mq=this.value;filterRows('#mlist tbody tr',mq,'','mnone')",'Search name, city, role or mobile')}</div>
     <div class="tscroll"><table class="cards" id="mlist"><thead><tr><th>Player<th>Mobile<th>Role<th></tr></thead><tbody>${master.map(m=>`<tr data-q="${qOf(m)}"><td class="c-main"><span class="pcell">${av(m.name)}<span><span data-t="${esc(m.name)}">${esc(m.name)}</span><span class="mut small pcity" data-t="${esc(m.city)}">${esc(m.city)}</span></span></span><td class="c-x c-mob" data-t="${esc(m.mobile)}">${esc(m.mobile)}<td class="c-x">${esc(m.role)}<span class="mut small c-sub">${esc(m.bat)}${m.bowl!=='None'?' · '+esc(m.bowl):''}</span><td class="c-st"><span class="rowacts"><button class="btn sm ghost" onclick="editMaster('${esc(m.id)}')" aria-label="Edit ${esc(m.name)}">${ic('edit')}</button><button class="btn sm ghost danger" onclick="delMaster('${esc(m.id)}')" aria-label="Delete ${esc(m.name)}">${ic('trash')}</button></span></tr>`).join('')}</tbody></table></div>
@@ -906,7 +907,7 @@ function viewTeams(){
 }
 function viewPlayers(){
   const counts={all:S.players.length};S.players.forEach(p=>counts[p.status]=(counts[p.status]||0)+1);
-  const have=master&&inSeasonKeys(),avail=master?master.filter(m=>!have.has(m.id)&&!have.has(mob(m.mobile))):[];
+  const have=master&&inSeasonKeys(),avail=master?master.filter(m=>!have.has(m.id)&&!have.has(pkey(m))):[];
   [...sel].forEach(id=>{if(!avail.some(m=>m.id===id))sel.delete(id)});
   const picker=!master?`<div class="empty"><h3>Loading master list…</h3></div>`
     :!master.length?`<div class="empty"><div class="ill">${ic('users')}</div><h3>Master list is empty</h3><p>Add players to the master list first, or create one below.</p><button class="btn" onclick="home();setHome('master')">${ic('users')}Open master list</button></div>`
