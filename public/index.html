@@ -181,7 +181,6 @@ tbody tr:hover{background:var(--surface-2)}
 .rowacts{display:inline-flex;align-items:center;gap:4px;justify-content:flex-end}
 .selbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px}
 .stack>*{min-width:0}
-.picks{max-height:min(60vh,560px);overflow:auto;overscroll-behavior:contain}
 .pick{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
 .pick:hover{background:var(--surface-2)}
 [hidden]{display:none!important}
@@ -273,9 +272,15 @@ td.c-st{width:1%;white-space:nowrap}
 
 @media(min-width:960px){.auction.live{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
 .split{display:grid;gap:14px;align-items:start}.split>*{min-width:0}
-@media(min-width:1200px){.split{grid-template-columns:minmax(340px,.85fr) minmax(0,1.5fr)}}
+@media(min-width:1200px){.split{grid-template-columns:minmax(340px,.85fr) minmax(0,1.5fr)}
+  /* laptop: the player form sits beside the list in two compact columns, and the master list's two cards share one height */
+  .pform{grid-template-columns:1fr 1fr;gap:8px 10px}.pform .fld{gap:3px}.pform .fld input,.pform .fld select{min-height:38px;padding:6px 12px;font-size:.95rem}.pform .btn{min-height:42px}
+  .split.mfit{align-items:stretch}.split.mfit>.card{padding:16px}.split.mfit>.card .sub{margin-bottom:10px}
+  /* the form card takes the list card's height and scrolls inside when taller (e.g. while suggestions show) */
+  .split.mfit>.card:first-child{contain:size;overflow:auto;overscroll-behavior:contain;min-height:340px;scrollbar-width:thin}
+  .pform:has(.btn~.btn) .btn{grid-column:auto} /* editing: Save and Cancel side by side */
+  .mtools{display:flex;gap:10px;align-items:center;margin:4px 0 8px}.mtools .toolbar{flex:1;margin:0}.mtools .selbar{margin:0;flex-wrap:nowrap}}
 @media(max-width:719px){
-  .picks{max-height:none}
   .tabsbar{display:none}
   .tabs.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;border:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:2px}
   .tabs.bottom .tab{flex-direction:column;gap:2px;font-size:.7rem;min-height:52px;padding:4px}
@@ -311,6 +316,11 @@ td.c-st{width:1%;white-space:nowrap}
   .tour-top{padding:16px;gap:12px}.trophy{width:52px;height:52px}
 }
 @media(min-width:720px){.tabs.bottom{display:none}.form .segf{grid-column:span 2}}
+/* player lists scroll inside their card, sized to the screen, with the column headings kept in view */
+.listbox,.tscroll.listbox{max-height:max(300px,calc(100dvh - 300px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mut) 45%,transparent) transparent;padding-right:4px}
+.listbox::-webkit-scrollbar{width:8px;height:8px}.listbox::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 45%,transparent);border-radius:8px}.listbox::-webkit-scrollbar-track{background:transparent}
+.listbox thead th{position:sticky;top:0;z-index:1;background:var(--surface);box-shadow:inset 0 -1px var(--line)}
+@media(max-width:719px){body.hasnav .listbox{max-height:max(280px,calc(100dvh - var(--nav-h) - 240px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -585,7 +595,7 @@ async function delMaster(id){
 function toggleMsel(id,on){on?msel.add(id):msel.delete(id);updMsel()}
 function selectShownM(){document.querySelectorAll('#mlist tbody tr:not([hidden]) .mchk').forEach(c=>{c.checked=true;msel.add(c.value)});updMsel()}
 function clearMsel(){msel.clear();document.querySelectorAll('#mlist .mchk').forEach(c=>c.checked=false);updMsel()}
-function updMsel(){const b=$('delSel');if(!b)return;b.disabled=!msel.size;b.querySelector('span').textContent=`Delete selected (${msel.size})`;$('clrSel').hidden=!msel.size}
+function updMsel(){const b=$('delSel');if(!b)return;b.disabled=!msel.size;$('delN').textContent=msel.size;$('clrSel').hidden=!msel.size;fitLists()}
 async function delSelected(){
   const ids=[...msel].filter(id=>master.some(m=>m.id===id));if(!ids.length)return;
   if(!confirm(`Delete ${ids.length} player${ids.length>1?'s':''} from the master list?\nSeasons that already have these players keep them.`))return;
@@ -641,7 +651,7 @@ function suggest(){
 function addFromSugg(id){['pn','pc','pm'].forEach(f=>$(f).value='');addToSeason([id])}
 function toggleSel(id,on){on?sel.add(id):sel.delete(id);updSel()}
 function selectShown(){document.querySelectorAll('#alist .pick:not([hidden]) input').forEach(c=>{c.checked=true;sel.add(c.value)});updSel()}
-function updSel(){const b=$('addSel');if(b){b.disabled=!sel.size;b.querySelector('span').textContent=`Add selected (${sel.size})`}}
+function updSel(){const b=$('addSel');if(b){b.disabled=!sel.size;$('addN').textContent=sel.size}}
 // randomizer: pick the next player fairly (crypto random), with a spin every screen sees
 let pickRole='all',spinning=false;
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
@@ -799,7 +809,7 @@ function filterPlayers(){
 }
 const qOf=p=>esc((p.name+' '+p.city+' '+p.role+' '+p.mobile).toLowerCase());
 const searchBox=(v,fn,ph)=>`<label class="search">${ic('search')}<input type="search" placeholder="${ph}" value="${esc(v)}" oninput="${fn}" aria-label="${ph}"></label>`;
-const playerForm=(submit,label)=>`<form class="form" onsubmit="event.preventDefault();${submit}">${field('pn','Player name','text','Full name','autocomplete="off" oninput="suggest()"')}${field('pc','City (optional)','text','e.g. Guntur')}${field('pm','Mobile number','tel','10-digit number','autocomplete="off" oninput="suggest()"')}<div id="sugg" class="full" aria-live="polite"></div>${pick_('pr','Role (optional)',ROLES,1)}${pick_('pb','Batting (optional)',BATS,1)}${pick_('pw2','Bowling (optional)',BOWLS,1)}<button class="btn pri full">${ic(editId?'check':'plus')}${label}</button>${editId?`<button type="button" class="btn full" onclick="editId=null;render()">Cancel</button>`:''}</form>`;
+const playerForm=(submit,label)=>`<form class="form pform" onsubmit="event.preventDefault();${submit}">${field('pn','Player name','text','Full name','autocomplete="off" oninput="suggest()"')}${field('pm','Mobile number','tel','10-digit number','autocomplete="off" oninput="suggest()"')}${field('pc','City (optional)','text','e.g. Guntur')}${pick_('pr','Role (optional)',ROLES,1)}${pick_('pb','Batting (optional)',BATS,1)}${pick_('pw2','Bowling (optional)',BOWLS,1)}<div id="sugg" class="full" aria-live="polite"></div><button class="btn pri full">${ic(editId?'check':'plus')}${label}</button>${editId?`<button type="button" class="btn full" onclick="editId=null;render()">Cancel</button>`:''}</form>`;
 
 function viewLanding(){
   const adm=MODE==='admin';
@@ -875,11 +885,11 @@ function viewMaster(){
   const ed=editId&&master.find(x=>x.id===editId);
   return `<div class="ph"><div><h1>Master list</h1><p>Every player you can add to a season. Add them once, reuse them every season.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn">${ic('sheet')}Import Excel<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(this)"></label><button class="btn ghost" onclick="template()">${ic('pdf')}Template</button></div></div>
-  <div class="split"><div class="card"><h2>${ic(ed?'edit':'plus')}${ed?'Edit '+esc(ed.name):'Add a player'}</h2><p class="sub">Mobile numbers are only visible to admins. Players can share a number.</p>${playerForm('saveMaster()',ed?'Save changes':'Add to master list')}</div>
+  <div class="split mfit"><div class="card"><h2>${ic(ed?'edit':'plus')}${ed?'Edit '+esc(ed.name):'Add a player'}</h2><p class="sub">Mobile numbers are only visible to admins. Players can share a number.</p>${playerForm('saveMaster()',ed?'Save changes':'Add to master list')}</div>
   <div class="card"><h2>${ic('users')}Players <span class="chip">${master.length}</span></h2>
-    ${master.length?`<div class="toolbar">${searchBox(mq,"mq=this.value;filterRows('#mlist tbody tr',mq,'','mnone')",'Search name, city, role or mobile')}</div>
-    <div class="selbar"><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" onclick="selectShownM()">${ic('check')}Select shown</button><button class="btn sm ghost" id="clrSel" onclick="clearMsel()" ${msel.size?'':'hidden'}>${ic('x')}Clear</button></span><button class="btn sm danger" id="delSel" onclick="delSelected()" ${msel.size?'':'disabled'}>${ic('trash')}<span>Delete selected (${msel.size})</span></button></div>
-    <div class="tscroll"><table class="cards" id="mlist"><thead><tr><th>Player<th>Mobile<th>Role<th></tr></thead><tbody>${master.map(m=>`<tr data-q="${qOf(m)}"><td class="c-main"><span class="pcell"><input type="checkbox" class="mchk" value="${esc(m.id)}" ${msel.has(m.id)?'checked':''} onchange="toggleMsel(this.value,this.checked)" aria-label="Select ${esc(m.name)}">${av(m.name)}<span><span data-t="${esc(m.name)}">${esc(m.name)}</span><span class="mut small pcity" data-t="${esc(m.city||'')}">${esc(m.city||'')}</span></span></span><td class="c-x c-mob" data-t="${esc(m.mobile)}">${esc(m.mobile)}<td class="c-x">${esc(m.role||'')}${m.bat||(m.bowl&&m.bowl!=='None')?`<span class="mut small c-sub">${dots(m.bat,m.bowl!=='None'&&m.bowl)}</span>`:''}<td class="c-st"><span class="rowacts"><button class="btn sm ghost" onclick="editMaster('${esc(m.id)}')" aria-label="Edit ${esc(m.name)}">${ic('edit')}</button><button class="btn sm ghost danger" onclick="delMaster('${esc(m.id)}')" aria-label="Delete ${esc(m.name)}">${ic('trash')}</button></span></tr>`).join('')}</tbody></table></div>
+    ${master.length?`<div class="mtools"><div class="toolbar">${searchBox(mq,"mq=this.value;filterRows('#mlist tbody tr',mq,'','mnone')",'Search name, city, role or mobile')}</div>
+    <div class="selbar"><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" onclick="selectShownM()" aria-label="Select shown">${ic('check')}<span>Select<span class="hide-s"> shown</span></span></button><button class="btn sm ghost" id="clrSel" onclick="clearMsel()" ${msel.size?'':'hidden'} aria-label="Clear selection">${ic('x')}<span class="hide-s">Clear</span></button></span><button class="btn sm danger" id="delSel" onclick="delSelected()" ${msel.size?'':'disabled'}>${ic('trash')}<span>Delete<span class="hide-s"> selected</span> (<span id="delN">${msel.size}</span>)</span></button></div></div>
+    <div class="tscroll listbox"><table class="cards" id="mlist"><thead><tr><th>Player<th>Mobile<th>Role<th></tr></thead><tbody>${master.map(m=>`<tr data-q="${qOf(m)}"><td class="c-main"><span class="pcell"><input type="checkbox" class="mchk" value="${esc(m.id)}" ${msel.has(m.id)?'checked':''} onchange="toggleMsel(this.value,this.checked)" aria-label="Select ${esc(m.name)}">${av(m.name)}<span><span data-t="${esc(m.name)}">${esc(m.name)}</span><span class="mut small pcity" data-t="${esc(m.city||'')}">${esc(m.city||'')}</span></span></span><td class="c-x c-mob" data-t="${esc(m.mobile)}">${esc(m.mobile)}<td class="c-x">${esc(m.role||'')}${m.bat||(m.bowl&&m.bowl!=='None')?`<span class="mut small c-sub">${dots(m.bat,m.bowl!=='None'&&m.bowl)}</span>`:''}<td class="c-st"><span class="rowacts"><button class="btn sm ghost" onclick="editMaster('${esc(m.id)}')" aria-label="Edit ${esc(m.name)}">${ic('edit')}</button><button class="btn sm ghost danger" onclick="delMaster('${esc(m.id)}')" aria-label="Delete ${esc(m.name)}">${ic('trash')}</button></span></tr>`).join('')}</tbody></table></div>
     <p class="mut empty" id="mnone" hidden>No players match.</p>`
     :`<div class="empty"><div class="ill">${ic('user')}</div><h3>No players yet</h3><p>Add players one by one, or import an Excel sheet using the template.</p></div>`}</div></div>`;
 }
@@ -933,19 +943,31 @@ function viewPlayers(){
     :!master.length?`<div class="empty"><div class="ill">${ic('users')}</div><h3>Master list is empty</h3><p>Add players to the master list first, or create one below.</p><button class="btn" onclick="home();setHome('master')">${ic('users')}Open master list</button></div>`
     :!avail.length?`<div class="empty"><div class="ill">${ic('check')}</div><h3>Everyone is in</h3><p>All ${master.length} master-list players are in this season.</p></div>`
     :`<div class="toolbar">${searchBox(aq,"aq=this.value;filterRows('#alist .pick',aq,'','anone')",'Search master list')}</div>
-      <div class="selbar"><button class="btn sm ghost" onclick="selectShown()">${ic('check')}Select shown</button><button class="btn sm pri" id="addSel" onclick="addToSeason([...sel])" ${sel.size?'':'disabled'}>${ic('plus')}<span>Add selected (${sel.size})</span></button></div>
-      <div id="alist" class="picks">${avail.map(m=>`<label class="pick" data-q="${qOf(m)}"><input type="checkbox" value="${esc(m.id)}" ${sel.has(m.id)?'checked':''} onchange="toggleSel(this.value,this.checked)">${av(m.name)}<span style="min-width:0;flex:1"><b data-t="${esc(m.name)}">${esc(m.name)}</b><span class="mut small" style="display:block">${dots(m.city,m.role)}</span></span><button type="button" class="btn sm" onclick="event.preventDefault();addToSeason(['${esc(m.id)}'])" aria-label="Add ${esc(m.name)}">${ic('plus')}<span class="hide-m">Add</span></button></label>`).join('')}</div>
+      <div class="selbar"><button class="btn sm ghost" onclick="selectShown()" aria-label="Select shown">${ic('check')}<span>Select<span class="hide-s"> shown</span></span></button><button class="btn sm pri" id="addSel" onclick="addToSeason([...sel])" ${sel.size?'':'disabled'}>${ic('plus')}<span>Add<span class="hide-s"> selected</span> (<span id="addN">${sel.size}</span>)</span></button></div>
+      <div id="alist" class="picks listbox">${avail.map(m=>`<label class="pick" data-q="${qOf(m)}"><input type="checkbox" value="${esc(m.id)}" ${sel.has(m.id)?'checked':''} onchange="toggleSel(this.value,this.checked)">${av(m.name)}<span style="min-width:0;flex:1"><b data-t="${esc(m.name)}">${esc(m.name)}</b><span class="mut small" style="display:block">${dots(m.city,m.role)}</span></span><button type="button" class="btn sm" onclick="event.preventDefault();addToSeason(['${esc(m.id)}'])" aria-label="Add ${esc(m.name)}">${ic('plus')}<span class="hide-m">Add</span></button></label>`).join('')}</div>
       <p class="mut empty" id="anone" hidden>No players match.</p>`;
   return `<div class="split"><div class="stack"><div class="card"><h2>${ic('users')}Add from master list ${master?`<span class="chip">${avail.length} available</span>`:''}</h2><p class="sub">Pick players to put into this season's auction at base price ${BASE}.</p>${picker}</div>
     <details class="card"><summary><h2 style="display:inline-flex">${ic('plus')}Create a new player</h2></summary><p class="sub">Saved to the master list and added to this season.</p>${playerForm('createAndAdd()','Create and add to season')}</details></div>
     <div class="card"><h2>${ic('user')}In this season <span class="chip">${S.players.length}</span></h2>
     ${S.players.length?`<div class="toolbar">${searchBox(pq,'pq=this.value;filterPlayers()','Search name, city or role')}
     <div class="filters">${['all','waiting','sold','unsold'].map(f=>`<button data-f="${f}" onclick="pf='${f}';filterPlayers()">${f[0].toUpperCase()+f.slice(1)} ${counts[f]||0}</button>`).join('')}</div></div>
-    <div class="tscroll"><table class="cards" id="plist"><thead><tr><th>Player<th>Mobile<th>Role<th>Status</tr></thead><tbody>${S.players.map(p=>`<tr data-s="${esc(p.status)}" data-q="${qOf(p)}"><td class="c-main"><span class="pcell">${av(p.name)}<span><span data-t="${esc(p.name)}">${esc(p.name)}</span><span class="mut small pcity" data-t="${esc(p.city)}">${esc(p.city)}</span></span></span><td class="c-x c-mob" data-t="${esc(p.mobile)}">${esc(p.mobile)}<td class="c-x">${esc(p.role)}${p.status==='sold'?`<span class="mut small c-sub">${esc(S.teams[p.team]?.name)} · ${num(p.price)}</span>`:''}<td class="c-st"><span class="rowacts"><span class="chip ${esc(p.status)}">${S.cur===p.id?'on auction':esc(p.status)}</span>${p.status!=='sold'&&S.cur!==p.id?`<button class="btn sm ghost danger" onclick="removeFromSeason(${p.id})" title="Remove from season" aria-label="Remove ${esc(p.name)} from season">${ic('x')}</button>`:''}</span></tr>`).join('')}</tbody></table></div>
+    <div class="tscroll listbox"><table class="cards" id="plist"><thead><tr><th>Player<th>Mobile<th>Role<th>Status</tr></thead><tbody>${S.players.map(p=>`<tr data-s="${esc(p.status)}" data-q="${qOf(p)}"><td class="c-main"><span class="pcell">${av(p.name)}<span><span data-t="${esc(p.name)}">${esc(p.name)}</span><span class="mut small pcity" data-t="${esc(p.city)}">${esc(p.city)}</span></span></span><td class="c-x c-mob" data-t="${esc(p.mobile)}">${esc(p.mobile)}<td class="c-x">${esc(p.role)}${p.status==='sold'?`<span class="mut small c-sub">${esc(S.teams[p.team]?.name)} · ${num(p.price)}</span>`:''}<td class="c-st"><span class="rowacts"><span class="chip ${esc(p.status)}">${S.cur===p.id?'on auction':esc(p.status)}</span>${p.status!=='sold'&&S.cur!==p.id?`<button class="btn sm ghost danger" onclick="removeFromSeason(${p.id})" title="Remove from season" aria-label="Remove ${esc(p.name)} from season">${ic('x')}</button>`:''}</span></tr>`).join('')}</tbody></table></div>
     <p class="mut empty" id="pnone" hidden>No players match.</p>`
     :`<div class="empty"><div class="ill">${ic('user')}</div><h3>No players in this season</h3><p>Add players from the master list.</p></div>`}</div></div>`;
 }
+// size each scrolling player list to the screen: end at the bottom of the window when it starts high enough,
+// otherwise let its whole card fit under the header once scrolled to (phones, where it sits below the form)
+function fitLists(){
+  const bar=document.querySelector('.bar')?.offsetHeight||0,nav=$('view')&&document.body.classList.contains('hasnav')&&innerWidth<720?parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'))+8:0;
+  document.querySelectorAll('.listbox').forEach(e=>{
+    const card=e.closest('.card'),top=e.getBoundingClientRect().top+scrollY,inCard=card?top-(card.getBoundingClientRect().top+scrollY):0;
+    const room=innerHeight-nav-(card?parseFloat(getComputedStyle(card).paddingBottom)+1:0)-32;
+    e.style.maxHeight=Math.max(240,Math.round(top+240<=room?room-top:room-bar-16-inCard))+'px';
+  });
+}
+addEventListener('resize',()=>fitLists());
 function render(){
+  queueMicrotask(fitLists);
   writeHash();
   const v=$('view'),inSeason=!!(sid&&(key||guest)),sn=inSeason&&seasons.find(s=>s.id===sid);
   $('ttl').textContent=sn?sn.name:'Cricket Player Auction';$('sub').textContent=sn?'Cricket Player Auction':'Live bidding for your league';
