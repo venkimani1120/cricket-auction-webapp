@@ -20,11 +20,12 @@ const cleanSchedule = b => {
   if ((at && isNaN(at)) || (from && (!dayOk(from) || !dayOk(to) || to < from)) || (!from && b.matchTo)) return null;
   return { auctionAt: at, matches: from ? { from, to } : null };
 };
-const pickOf = (list, v) => list.find(x => x.toLowerCase() === str(v).toLowerCase()) || list[0];
-// master-list player from untrusted input; null when required fields are missing
+// optional choice: the matching list value, or '' when left empty or unknown
+const pickOf = (list, v) => list.find(x => x.toLowerCase() === str(v).toLowerCase()) || '';
+// master-list player from untrusted input; only name and mobile are required, null when either is missing
 const cleanPlayer = b => {
   const p = { name: str(b.name).replace(/\s+/g, ' '), city: str(b.city), mobile: str(b.mobile).replace(/[\s-]/g, ''), role: pickOf(ROLES, b.role), bat: pickOf(BATS, b.bat), bowl: pickOf(BOWLS, b.bowl) };
-  return p.name && p.city && /^\+?\d{10,15}$/.test(p.mobile) ? p : null;
+  return p.name && /^\+?\d{10,15}$/.test(p.mobile) ? p : null;
 };
 
 async function main() {
@@ -236,6 +237,12 @@ async function main() {
       const r = await master.updateOne({ _id: req.params.id }, { $set: p });
       res.sendStatus(r.matchedCount ? 204 : 404);
     } catch (e) { if (e.code === 11000) return res.sendStatus(409); throw e; }
+  }));
+  // delete several master-list players at once
+  app.post('/api/players/delete', admin, wrap(async (req, res) => {
+    const ids = Array.isArray(req.body.ids) ? req.body.ids.filter(id => typeof id === 'string').slice(0, 2000) : [];
+    if (!ids.length) return res.sendStatus(400);
+    res.json({ deleted: (await master.deleteMany({ _id: { $in: ids } })).deletedCount });
   }));
   app.delete('/api/players/:id', admin, wrap(async (req, res) => {
     await master.deleteOne({ _id: req.params.id });
