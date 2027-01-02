@@ -184,7 +184,7 @@ tbody tr:hover{background:var(--surface-2)}
 .pick{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
 .pick:hover{background:var(--surface-2)}
 [hidden]{display:none!important}
-.pick input,.mchk{width:20px;height:20px;accent-color:var(--pri);flex:none;margin:0;cursor:pointer}
+.pick input,.mchk{width:20px;height:20px;accent-color:var(--pri);flex:none;margin:0;cursor:pointer}.mchk:disabled{opacity:.35;cursor:not-allowed}
 .pick .av{width:36px;height:36px;font-size:.78rem}.pick>span{overflow-wrap:anywhere}
 details.card summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}details.card summary h2{flex-wrap:wrap;row-gap:4px}details.card summary .chip{white-space:nowrap}
 details.card summary::-webkit-details-marker{display:none}
@@ -349,7 +349,7 @@ document.title=(MODE==='admin'?'Auctioneer':'Live Auction')+' · Cricket Player 
 let key='',guest='',seasons=[],sid=null,S=null,V=0,tab='auction',busy=false,pq='',pf='all',lastBid=null;
 // master list (admin only): players that can be added to any season
 // addOpen: the master list's Add a player card, null until the admin opens or closes it (then it stays that way)
-let hv='seasons',master=null,mq='',aq='',editId=null,addOpen=null;const sel=new Set(),msel=new Set();
+let hv='seasons',master=null,mq='',aq='',editId=null,addOpen=null;const sel=new Set(),msel=new Set(),ssel=new Set();
 // tournaments: trophy results for every season; R is the open season's result
 let tours=null,rid=null,R=null;
 // viewers + chat for the open season
@@ -432,7 +432,7 @@ async function enter(admin){
 function logout(reason){
   if(!key&&!guest)return;
   if(key)fetch('/api/logout',{method:'POST',headers:{'x-token':key}}).catch(()=>{});
-  key='';guest='';sid=null;S=null;V=0;master=null;tours=null;rid=null;hv='seasons';addOpen=null;sel.clear();msel.clear();clearSess();$('idle').hidden=true;render();
+  key='';guest='';sid=null;S=null;V=0;master=null;tours=null;rid=null;hv='seasons';addOpen=null;sel.clear();msel.clear();ssel.clear();clearSess();$('idle').hidden=true;render();
   if(typeof reason==='string')say(reason,1);
 }
 // sessions: remembered on this device; 15 minutes without activity signs out, 1 hour inside a started auction
@@ -485,7 +485,7 @@ async function delSeason(id){
     seasons=seasons.filter(x=>x.id!==id);render();say(`"${s.name}" deleted.`)}catch(e){fail()}
 }
 function home(){sid=null;S=null;hv='seasons';say();render();window.scrollTo({top:0})}
-async function open_(id){const ss=seasons.find(x=>x.id===id);if(!key&&isLocked(ss))return say('This season opens on '+fmtDT(ss.auctionAt)+'.',1);sid=id;S=null;V=0;R=null;tab='auction';VC=null;vlist=null;msgs=[];chatAt=0;unread=0;draft='';say();render();try{await load()}catch(e){fail()}presence();pollChat()}
+async function open_(id){const ss=seasons.find(x=>x.id===id);if(!key&&isLocked(ss))return say('This season opens on '+fmtDT(ss.auctionAt)+'.',1);sid=id;S=null;V=0;R=null;tab='auction';ssel.clear();VC=null;vlist=null;msgs=[];chatAt=0;unread=0;draft='';say();render();try{await load()}catch(e){fail()}presence();pollChat()}
 async function load(){
   const id=sid,r=await api('seasons/'+id);
   if(r.status===404&&id===sid){seasons=seasons.filter(s=>s.id!==id);home();try{await refreshSeasons();render()}catch(e){}return say('This season was deleted.',1)}
@@ -635,11 +635,23 @@ async function createAndAdd(){
   try{const d=await createMaster([p]);if(!d.added)return say('This player is already in the master list. Pick them from the list.',1);
     await loadMaster();addToSeason(d.ids)}catch(e){fail()}
 }
+// season roster multi-select: tick players, then take them out of the season together (sold players and the one on auction stay)
+const removable=p=>p&&p.status!=='sold'&&S.cur!==p.id;
+function toggleSsel(id,on){on?ssel.add(id):ssel.delete(id);updSsel()}
+function selectShownS(){document.querySelectorAll('#plist tbody tr:not([hidden]) .mchk:not(:disabled)').forEach(c=>{c.checked=true;ssel.add(+c.value)});updSsel()}
+function clearSsel(){ssel.clear();document.querySelectorAll('#plist .mchk').forEach(c=>c.checked=false);updSsel()}
+function updSsel(){const b=$('remSel');if(!b)return;b.disabled=!ssel.size;$('remN').textContent=ssel.size;$('sclrSel').hidden=!ssel.size;fitLists()}
+function removeSelected(){
+  const ids=[...ssel].filter(id=>removable(S.players.find(x=>x.id===id)));if(busy||!ids.length)return;
+  if(!confirm(`Remove ${ids.length} player${ids.length>1?'s':''} from this season?\nThey stay in the master list.`))return;
+  const drop=new Set(ids);S.players=S.players.filter(x=>!drop.has(x.id));ssel.clear();
+  save(`${ids.length} player${ids.length>1?'s':''} removed from the season.`);
+}
 function removeFromSeason(id){
   const p=S.players.find(x=>x.id===id);if(busy||!p)return;
   if(p.status==='sold'||S.cur===id)return say('Sold players and the player under auction cannot be removed.',1);
   if(!confirm(`Remove ${p.name} from this season?`))return;
-  S.players=S.players.filter(x=>x.id!==id);save(p.name+' removed from the season.');
+  S.players=S.players.filter(x=>x.id!==id);ssel.delete(id);save(p.name+' removed from the season.');
 }
 // while typing a new player, show matching master-list players so nobody is entered twice
 function suggest(){
@@ -939,6 +951,7 @@ function viewTeams(){
     <div class="card tl"><h2>${ic('users')}Teams <span class="chip">${S.teams.length}</span></h2>${S.teams.length?`<ul style="margin-top:6px">${S.teams.map((t,i)=>`<li style="--tc:${hue(i)}">${av(t.name,i)}<span style="min-width:0;flex:1"><b>${esc(t.name)}</b><span class="mut small" style="display:block">${esc(t.captain)} · ${num(t.purse)} pts · ${t.size} players · max bid ${num(maxFor(i))}</span></span><button class="btn sm ghost" onclick="editTeam(${i})" aria-label="Edit ${esc(t.name)}">${ic('edit')}</button></li>`).join('')}</ul>`:'<p class="mut">No teams yet.</p>'}</div></div>`;
 }
 function viewPlayers(){
+  [...ssel].forEach(id=>{if(!removable(S.players.find(x=>x.id===id)))ssel.delete(id)});
   const counts={all:S.players.length};S.players.forEach(p=>counts[p.status]=(counts[p.status]||0)+1);
   const have=master&&inSeasonKeys(),avail=master?master.filter(m=>!have.has(m.id)&&!have.has(pkey(m))):[];
   [...sel].forEach(id=>{if(!avail.some(m=>m.id===id))sel.delete(id)});
@@ -959,7 +972,8 @@ function viewPlayers(){
     <div class="card"><h2>${ic('user')}In this season <span class="chip">${S.players.length}</span></h2>
     ${S.players.length?`<div class="toolbar">${searchBox(pq,'pq=this.value;filterPlayers()','Search name, city or role')}
     <div class="filters">${['all','waiting','sold','unsold'].map(f=>`<button data-f="${f}" onclick="pf='${f}';filterPlayers()">${f[0].toUpperCase()+f.slice(1)} ${counts[f]||0}</button>`).join('')}</div></div>
-    <div class="tscroll listbox"><table class="cards" id="plist"><thead><tr><th>Player<th>Mobile<th>Role<th>Status</tr></thead><tbody>${S.players.map(p=>`<tr data-s="${esc(p.status)}" data-q="${qOf(p)}"><td class="c-main"><span class="pcell">${av(p.name)}<span><span data-t="${esc(p.name)}">${esc(p.name)}</span><span class="mut small pcity" data-t="${esc(p.city)}">${esc(p.city)}</span></span></span><td class="c-x c-mob" data-t="${esc(p.mobile)}">${esc(p.mobile)}<td class="c-x">${esc(p.role)}${p.status==='sold'?`<span class="mut small c-sub">${esc(S.teams[p.team]?.name)} · ${num(p.price)}</span>`:''}<td class="c-st"><span class="rowacts"><span class="chip ${esc(p.status)}">${S.cur===p.id?'on auction':esc(p.status)}</span>${p.status!=='sold'&&S.cur!==p.id?`<button class="btn sm ghost danger" onclick="removeFromSeason(${p.id})" title="Remove from season" aria-label="Remove ${esc(p.name)} from season">${ic('x')}</button>`:''}</span></tr>`).join('')}</tbody></table></div>
+    <div class="selbar"><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" onclick="selectShownS()" aria-label="Select shown">${ic('check')}<span>Select<span class="hide-s"> shown</span></span></button><button class="btn sm ghost" id="sclrSel" onclick="clearSsel()" ${ssel.size?'':'hidden'} aria-label="Clear selection">${ic('x')}<span>Clear</span></button></span><button class="btn sm danger" id="remSel" onclick="removeSelected()" ${ssel.size?'':'disabled'}>${ic('trash')}<span>Remove<span class="hide-s"> selected</span> (<span id="remN">${ssel.size}</span>)</span></button></div>
+    <div class="tscroll listbox"><table class="cards" id="plist"><thead><tr><th>Player<th>Mobile<th>Role<th>Status</tr></thead><tbody>${S.players.map(p=>`<tr data-s="${esc(p.status)}" data-q="${qOf(p)}"><td class="c-main"><span class="pcell">${removable(p)?`<input type="checkbox" class="mchk" value="${p.id}" ${ssel.has(p.id)?'checked':''} onchange="toggleSsel(+this.value,this.checked)" aria-label="Select ${esc(p.name)}">`:`<input type="checkbox" class="mchk" disabled title="${p.status==='sold'?'Sold players':'The player under auction'} cannot be removed" aria-label="${esc(p.name)} cannot be removed">`}${av(p.name)}<span><span data-t="${esc(p.name)}">${esc(p.name)}</span><span class="mut small pcity" data-t="${esc(p.city)}">${esc(p.city)}</span></span></span><td class="c-x c-mob" data-t="${esc(p.mobile)}">${esc(p.mobile)}<td class="c-x">${esc(p.role)}${p.status==='sold'?`<span class="mut small c-sub">${esc(S.teams[p.team]?.name)} · ${num(p.price)}</span>`:''}<td class="c-st"><span class="rowacts"><span class="chip ${esc(p.status)}">${S.cur===p.id?'on auction':esc(p.status)}</span>${p.status!=='sold'&&S.cur!==p.id?`<button class="btn sm ghost danger" onclick="removeFromSeason(${p.id})" title="Remove from season" aria-label="Remove ${esc(p.name)} from season">${ic('trash')}</button>`:''}</span></tr>`).join('')}</tbody></table></div>
     <p class="mut empty" id="pnone" hidden>No players match.</p>`
     :`<div class="empty"><div class="ill">${ic('user')}</div><h3>No players in this season</h3><p>Add players from the master list.</p></div>`}</div></div>`;
 }
