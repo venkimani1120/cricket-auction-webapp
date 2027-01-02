@@ -144,6 +144,7 @@ button,input,select{font:inherit;color:inherit}
 .hint .chip{background:var(--amber-soft);color:var(--ink);font-size:.85rem;padding:6px 12px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .actions .btn{min-height:52px;font-size:1rem}
+.actions.three{grid-template-columns:1fr 1fr 1fr}
 .recent li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .recent li:last-child{border:0}.recent ul{list-style:none;margin:0;padding:0}
 .recent .pr{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
@@ -652,13 +653,18 @@ async function spin(){
   await runSpin(pool,chosen);
   const p=S.players.find(x=>x.id===chosen.id);
   if(!p||p.status!=='waiting'||S.cur!=null)return say('The auction changed while spinning. Spin again.',1);
-  S.cur=p.id;S.bid=0;S.lead=null;S.pickFrom=pickRole;save();
+  S.cur=p.id;S.bid=0;S.lead=null;S.hist=[];S.pickFrom=pickRole;save();
 }
 // bid a chosen amount for team i: at least the next valid bid, at most what the team can still spend
 function bid(i,amt){
   if(busy||i===S.lead||S.cur==null)return;
   if(amt<nextBid()||amt>maxFor(i))return say(`${S.teams[i].name} can bid ${num(nextBid())} to ${num(maxFor(i))}.`,1);
-  S.bid=amt;S.lead=i;save();
+  (S.hist||(S.hist=[])).push({bid:S.bid,lead:S.lead});S.bid=amt;S.lead=i;save();
+}
+// take back the last bid on the player under auction (an accidental tap), back to the previous price and leader
+function undoBid(){
+  if(busy||S.cur==null||!S.hist?.length)return;const last=S.hist.pop(),t=S.teams[S.lead];
+  S.bid=last.bid;S.lead=last.lead;save(`Bid by ${t?t.name:'the team'} undone.`);
 }
 const INCS=[10,20,50,100];
 // amount buttons for a team: fixed raises over the current price (the base price before any bid), then Max
@@ -667,7 +673,7 @@ const bidOpts=i=>{const cur=S.lead===null?BASE:S.bid,m=maxFor(i);
 async function close_(sold){
   if(busy)return;const p=player();
   if(sold){p.status='sold';p.team=S.lead;p.price=S.bid}else p.status='unsold';
-  S.cur=null;S.lead=null;S.bid=0;
+  S.cur=null;S.lead=null;S.bid=0;S.hist=[];
   if(await save())showResult(p);
 }
 function relist(){if(busy)return;S.players.forEach(p=>{if(p.status==='unsold')p.status='waiting'});save()}
@@ -888,7 +894,7 @@ function viewAuction(){
   const ctrl=key?`<div><div class="hint"><h2 style="font-size:1.05rem">Place a bid</h2><span class="chip">${S.lead===null?'Base price':'Current bid'}: <b>${num(S.lead===null?BASE:S.bid)}</b></span></div>
     <div class="bids">${S.teams.map((t,i)=>`<div class="tb${i===S.lead?' lead':can(i)?'':' out'}" style="--tc:${hue(i)}">${av(t.name,i)}<span style="min-width:0"><b>${esc(t.captain)}</b><small>${esc(t.name)}</small>${i===S.lead?'<span class="chip lead-chip">★ Leading</span>':''}</span><span class="mx">${i===S.lead?'':`max<b>${num(maxFor(i))}</b>`}</span><span class="meter"><i style="width:${pct(left(i),t.purse)}%"></i></span>
       ${i===S.lead?'':`<div class="incs" role="group" aria-label="Bid for ${esc(t.name)}">${bidOpts(i).map(o=>`<button class="inc${o.l==='Max'?' max':''}" onclick="bid(${i},${o.a})" ${o.ok?'':'disabled'} aria-label="Bid ${o.a} for ${esc(t.name)}"><b>${o.l}</b><small>${num(o.a)}</small></button>`).join('')}</div>`}</div>`).join('')||'<div class="card empty">Add teams first.</div>'}</div>
-    <div class="actions"><button class="btn pri" onclick="close_(true)" ${S.lead===null?'disabled':''}>${ic('gavel')}<span>Sold<span class="hide-m">${lt?' to '+esc(lt.name):''}</span></span></button><button class="btn danger" onclick="close_(false)">${ic('x')}Unsold</button></div></div>`
+    <div class="actions three"><button class="btn" onclick="undoBid()" ${S.hist?.length?'':'disabled'} title="Take back the last bid">${ic('undo')}<span>Undo<span class="hide-s"> bid</span></span></button><button class="btn pri" onclick="close_(true)" ${S.lead===null?'disabled':''}>${ic('gavel')}<span>Sold<span class="hide-m">${lt?' to '+esc(lt.name):''}</span></span></button><button class="btn danger" onclick="close_(false)">${ic('x')}Unsold</button></div></div>`
     :`<div class="stack"><div class="card"><h2>${ic('users')}Team purses</h2><div class="stack" style="margin-top:12px">${S.teams.map((t,i)=>`<div style="--tc:${hue(i)}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.9rem;margin-bottom:6px"><b style="min-width:0;overflow-wrap:anywhere">${esc(t.name)}</b><span class="mut" style="white-space:nowrap">${num(left(i))} left</span></div><div class="meter"><i style="width:${pct(left(i),t.purse)}%"></i></div></div>`).join('')}</div></div>${recentCard}</div>`;
   return stats+`<div class="auction live">${board}${ctrl}</div>`;
 }
