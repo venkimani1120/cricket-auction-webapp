@@ -36,6 +36,7 @@ h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em}
 .brand small{display:block;color:var(--mut);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acts{display:flex;align-items:center;gap:8px}
 .who{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.85rem;font-weight:600}
+.who .nm{display:inline-block;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .who .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 
 /* controls */
@@ -68,9 +69,9 @@ button,input,select{font:inherit;color:inherit}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .ph h1{font-size:clamp(1.35rem,3.5vw,1.8rem);font-weight:800}
 .ph p{margin:4px 0 0;color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;align-items:start}
 .stack{display:grid;gap:14px}
-.mut{color:var(--mut)}.small{font-size:.85rem}
+.mut{color:var(--mut)}.show-s{display:none}.small{font-size:.85rem}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--surface-2);color:var(--mut);white-space:nowrap}
 .chip.sold{background:var(--pri-soft);color:var(--pri)}.chip.waiting{background:var(--blue-soft);color:var(--blue)}.chip.unsold{background:var(--red-soft);color:var(--red)}
 .chip.live{background:var(--red);color:#fff}.chip.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
@@ -125,11 +126,11 @@ button,input,select{font:inherit;color:inherit}
 .leader{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #cfe6d8;border-radius:12px;padding:8px 12px 8px 8px}
 .leader .av{width:34px;height:34px;font-size:.75rem}
 .leader small{display:block;color:var(--mut);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
-.bids{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.tb{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:12px;border-radius:13px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.bids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.tb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border-radius:13px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
 .tb.out{opacity:.55}
 .tb.lead{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--surface))}
-.tb b{display:block;overflow-wrap:anywhere}.tb small{display:block;color:var(--mut);font-size:.8rem;overflow-wrap:anywhere}
+.tb b{display:block;overflow-wrap:break-word}.tb small{display:block;color:var(--mut);font-size:.8rem;overflow-wrap:break-word}.lead-chip{margin-top:6px;background:var(--gold);color:var(--gold-ink)}
 .tb .mx{text-align:right;font-size:.75rem;color:var(--mut)}.tb .mx b{font-size:.95rem;color:var(--ink)}
 .tb .meter{grid-column:1/-1}
 .incs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -139,17 +140,18 @@ button,input,select{font:inherit;color:inherit}
 .inc:disabled{opacity:.35;cursor:not-allowed}
 .inc.max{grid-column:1/-1;background:var(--tc);border-color:var(--tc);color:#fff}.inc.max small{color:rgba(255,255,255,.85)}
 .inc.max:hover:not(:disabled){background:color-mix(in srgb,var(--tc) 85%,#000)}
-.hint{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hint{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;margin-bottom:10px}
 .hint .chip{background:var(--amber-soft);color:var(--ink);font-size:.85rem;padding:6px 12px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .actions .btn{min-height:52px;font-size:1rem}
+.actions.three{grid-template-columns:1fr 1fr 1fr}
 .recent li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .recent li:last-child{border:0}.recent ul{list-style:none;margin:0;padding:0}
 .recent .pr{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
 
 /* squads */
 .team{padding:0;overflow:hidden}
-.team .hd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 14%,transparent),transparent)}
+.team .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:16px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 14%,transparent),transparent)}
 .team .hd b{display:block;font-size:1.05rem}
 .team .bd{padding:14px 18px}
 .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -171,18 +173,20 @@ table{border-collapse:collapse;width:100%}
 th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700}
 td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
 tbody tr:hover{background:var(--surface-2)}
-.pcell{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}.pcell .av{width:34px;height:34px;font-size:.75rem}
+.pcell{display:flex;align-items:center;gap:10px;font-weight:700;min-width:140px}.pcell>span:last-child{min-width:0;overflow-wrap:anywhere}
+.tscroll{overflow-x:auto;margin-inline:-4px;padding-inline:4px}td{overflow-wrap:break-word}td.c-mob{white-space:nowrap}.pcity{display:block;font-weight:500}.pcell .av{width:34px;height:34px;font-size:.75rem}
 .tl li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tl ul{list-style:none;margin:0;padding:0}.tl li:last-child{border:0}
 
 /* master list + season picker */
 .rowacts{display:inline-flex;align-items:center;gap:4px;justify-content:flex-end}
-.selbar{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
-.picks{max-height:min(60vh,560px);overflow:auto;margin-inline:-6px;padding-inline:6px;overscroll-behavior:contain}
+.selbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px}
+.stack>*{min-width:0}
+.picks{max-height:min(60vh,560px);overflow:auto;overscroll-behavior:contain}
 .pick{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
 .pick:hover{background:var(--surface-2)}
 [hidden]{display:none!important}
 .pick input{width:20px;height:20px;accent-color:var(--pri);flex:none;margin:0}
-.pick .av{width:36px;height:36px;font-size:.78rem}
+.pick .av{width:36px;height:36px;font-size:.78rem}.pick>span{overflow-wrap:anywhere}
 details.card summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
 details.card summary::-webkit-details-marker{display:none}
 details.card summary::after{content:"+";font-size:1.4rem;font-weight:700;color:var(--mut)}details.card[open] summary::after{content:"–"}
@@ -198,7 +202,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 td.c-st{width:1%;white-space:nowrap}
 .rowacts .btn.sm{padding:6px 8px}
 /* tournaments */
-.tours{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.tours{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
 .tour{padding:0;overflow:hidden}
 .tour-top{display:flex;align-items:center;gap:16px;padding:20px}
 .tour.champ .tour-top{background:linear-gradient(120deg,#fff5d1 0%,#fffbef 55%,color-mix(in srgb,var(--tc) 10%,#fff) 100%);border-bottom:1px solid #f1dfa6}
@@ -231,7 +235,7 @@ td.c-st{width:1%;white-space:nowrap}
 .chatf input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)}
 .tab{position:relative}.bdg{background:var(--red);color:#fff;border-radius:999px;font-size:.66rem;font-weight:800;padding:1px 6px;min-width:18px;line-height:1.4}
 /* schedule */
-.season .meta{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mut);margin-top:3px}.season .meta svg{width:14px;height:14px}
+.season .meta .chip{white-space:normal}.season .meta{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mut);margin-top:3px}.season .meta svg{width:14px;height:14px}
 .season .sacts{display:flex;flex-direction:column;gap:2px}
 .season.locked{background:linear-gradient(135deg,var(--surface) 0%,var(--surface-2) 100%)}.season.locked .open{cursor:default}.season.locked .ic{background:var(--surface-2);color:var(--mut)}
 .season.locked:hover{transform:none;box-shadow:var(--shadow);border-color:var(--line)}
@@ -267,10 +271,9 @@ td.c-st{width:1%;white-space:nowrap}
 #sold h2{font-size:clamp(1.4rem,5vw,2rem);margin-top:22px}#sold p{margin:6px 0 0;font-size:1.1rem;color:var(--mut)}#sold p b{color:var(--ink)}
 @keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.6);opacity:0}}
 
-@media(min-width:960px){
-  .auction.live{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
-  .split{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.4fr);gap:14px;align-items:start}
-}
+@media(min-width:960px){.auction.live{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.split{display:grid;gap:14px;align-items:start}.split>*{min-width:0}
+@media(min-width:1200px){.split{grid-template-columns:minmax(340px,.85fr) minmax(0,1.5fr)}}
 @media(max-width:719px){
   .picks{max-height:none}
   .tabsbar{display:none}
@@ -282,7 +285,7 @@ td.c-st{width:1%;white-space:nowrap}
   .msgs{height:calc(100dvh - 330px);min-height:260px}
   body.hasnav .page{padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
   body.hasnav #toast{bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom))}
-  body.hasnav .actions{position:sticky;bottom:calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:8px;margin-inline:-8px;border-radius:14px}
+  body.hasnav .actions{position:sticky;bottom:calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:8px 0;border-radius:14px}
   .stats{gap:6px}.stat{padding:8px 6px;text-align:center;border-radius:11px}.stat b{font-size:1.05rem}.stat span{font-size:.68rem}
   .who .nm,.hide-m{display:none}
   .board{padding:18px;border-radius:18px}
@@ -291,9 +294,21 @@ td.c-st{width:1%;white-space:nowrap}
   table.cards tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
   table.cards tbody tr:hover{background:none}
   table.cards td{border:0;padding:0}
-  table.cards td.c-main{grid-column:1}table.cards td.c-st{grid-column:2;grid-row:1;align-self:center}
+  table.cards td.c-main{grid-column:1;min-width:0}table.cards td.c-st{grid-column:2;grid-row:1;align-self:center;width:auto}
+  .tscroll{overflow:visible;margin:0;padding:0}table.cards .pcell{min-width:0}
   table.cards .c-sub{display:inline}table.cards .c-sub::before{content:" · "}
   table.cards td.c-x{grid-column:1/-1;color:var(--mut);font-size:.85rem;padding-left:44px}
+}
+@media(max-width:480px){
+  .hide-s{display:none}.show-s{display:inline}
+  .brand b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.95rem;line-height:1.2}body.hasnav .brand small{display:none}
+  .season .go{display:none}.season .ic{width:40px;height:40px}.season .open{gap:10px;padding:8px 4px}
+  .who{padding:2px}.who>span:first-child{display:none}
+  .bar .row1{gap:6px}.acts{gap:2px}
+  #sold,#spin{padding:14px}#sold .in{padding:26px 16px}#sold .stamp{font-size:clamp(2.4rem,13vw,3.6rem);border-width:5px;padding:0 12px}
+  #spin .in{padding:22px 14px}
+  .actions.stack2{grid-template-columns:1fr}
+  .tour-top{padding:16px;gap:12px}.trophy{width:52px;height:52px}
 }
 @media(min-width:720px){.tabs.bottom{display:none}.form .segf{grid-column:span 2}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -302,7 +317,7 @@ td.c-st{width:1%;white-space:nowrap}
 <body>
 <header class="bar"><div class="wrap row1">
   <div class="brand"><img class="logo" src="/icon.svg" alt="" width="40" height="40">
-    <div style="min-width:0"><b>Cricket Player Auction</b><small id="sub">Live bidding for your league</small></div></div>
+    <div style="min-width:0"><b id="ttl">Cricket Player Auction</b><small id="sub">Live bidding for your league</small></div></div>
   <div class="acts" id="acts"></div>
 </div><div class="wrap tabsbar" id="tabsTop" hidden></div></header>
 <main class="wrap page" id="view"></main>
@@ -537,6 +552,7 @@ function editTeam(i){const t=S.teams[i];$('tn').value=t.name;$('tc').value=t.cap
 const ROLES=['Batsman','Bowler','All-rounder','Wicketkeeper'],BATS=['Right hand','Left hand'],BOWLS=['None','Right arm','Left arm'];
 const mob=s=>String(s||'').replace(/[\s-]/g,'');
 const readP=()=>({name:val('pn'),city:val('pc'),mobile:val('pm'),role:val('pr'),bat:val('pb'),bowl:val('pw2')});
+const pkey=p=>String(p.name||'').trim().replace(/\s+/g,' ').toLowerCase()+'|'+mob(p.mobile);
 const validP=p=>p.name&&p.city&&/^\+?\d{10,15}$/.test(mob(p.mobile));
 async function loadMaster(){const r=await api('players');if(!r.ok)throw Error();master=await r.json()}
 async function ensureMaster(){if(master)return;try{await loadMaster()}catch(e){master=[];fail()}render()}
@@ -550,9 +566,9 @@ async function saveMaster(){
   try{
     if(editId){
       const r=await api('players/'+editId,'PUT',p);
-      if(r.status===409)return say('Another player already has this mobile number.',1);
+      if(r.status===409)return say('A player with this name and mobile number already exists.',1);
       if(!r.ok)return say('Player not saved.',1);
-    }else if(!(await createMaster([p])).added)return say('A player with this mobile number is already in the master list.',1);
+    }else if(!(await createMaster([p])).added)return say('A player with this name and mobile number is already in the master list.',1);
     const was=editId;editId=null;await loadMaster();render();say(p.name+(was?' updated.':' added to the master list.'));
   }catch(e){fail()}
 }
@@ -579,10 +595,10 @@ function template(){
   XLSX.writeFile(b,'players-template.xlsx');
 }
 // season roster: copy master players into the season so results never change if the master entry is edited
-const inSeasonKeys=()=>new Set(S.players.flatMap(p=>[p.mid,mob(p.mobile)]).filter(Boolean));
+const inSeasonKeys=()=>new Set(S.players.flatMap(p=>[p.mid,pkey(p)]).filter(Boolean));
 function addToSeason(ids){
   if(busy)return;const have=inSeasonKeys(),t=Date.now();let n=0;
-  ids.forEach(id=>{const m=master.find(x=>x.id===id);if(!m||have.has(m.id)||have.has(mob(m.mobile)))return;
+  ids.forEach(id=>{const m=master.find(x=>x.id===id);if(!m||have.has(m.id)||have.has(pkey(m)))return;
     S.players.push({id:t+n,mid:m.id,name:m.name,city:m.city,mobile:m.mobile,role:m.role,bat:m.bat,bowl:m.bowl,base:BASE,status:'waiting',team:null,price:0});n++});
   ids.forEach(id=>sel.delete(id));
   if(!n)return say('Those players are already in this season.',1);
@@ -590,7 +606,7 @@ function addToSeason(ids){
 }
 async function createAndAdd(){
   const p=readP();if(busy)return;if(!validP(p))return say('Enter name, city and a valid mobile number.',1);
-  try{const d=await createMaster([p]);if(!d.added)return say('This mobile number is already in the master list. Pick the player from the list.',1);
+  try{const d=await createMaster([p]);if(!d.added)return say('This player is already in the master list. Pick them from the list.',1);
     await loadMaster();addToSeason(d.ids)}catch(e){fail()}
 }
 function removeFromSeason(id){
@@ -605,9 +621,9 @@ function suggest(){
   const n=val('pn'),m=mob(val('pm'));
   const hits=master.filter(x=>x.id!==editId&&((n.length>=2&&x.name.toLowerCase().includes(n.toLowerCase()))||(m.length>=4&&mob(x.mobile).includes(m)))).slice(0,5);
   if(!hits.length)return box.innerHTML='';
-  const exact=m.length>=10&&hits.some(x=>mob(x.mobile)===m),have=sid&&S?inSeasonKeys():null;
-  box.innerHTML=`<div class="sugg${exact?' warn':''}"><div class="sugg-h">${ic('alert')}<span><b>${exact?'This mobile number is already in the master list':'Already in the master list?'}</b><span class="small" style="display:block">${have?'Tap Add to put them in this season. No need to create them again.':'Edit the existing player instead of adding them again.'}</span></span></div>
-    ${hits.map(x=>`<div class="sugg-r">${av(x.name)}<span style="flex:1;min-width:0"><b>${hl(x.name,n)}</b><span class="mut small" style="display:block">${esc(x.city)} · ${hl(x.mobile,m.length>=4?m:'')} · ${esc(x.role)}</span></span>${have?(have.has(x.id)||have.has(mob(x.mobile))?'<span class="chip sold">In season</span>':`<button type="button" class="btn sm pri" onclick="addFromSugg('${esc(x.id)}')">${ic('plus')}Add</button>`):`<button type="button" class="btn sm" onclick="editMaster('${esc(x.id)}')">${ic('edit')}Edit</button>`}</div>`).join('')}</div>`;
+  const exact=m.length>=10&&hits.some(x=>pkey(x)===pkey({name:n,mobile:m})),have=sid&&S?inSeasonKeys():null;
+  box.innerHTML=`<div class="sugg${exact?' warn':''}"><div class="sugg-h">${ic('alert')}<span><b>${exact?'This player is already in the master list':'Already in the master list?'}</b><span class="small" style="display:block">${have?'Tap Add to put them in this season. No need to create them again.':'Edit the existing player instead of adding them again.'}</span></span></div>
+    ${hits.map(x=>`<div class="sugg-r">${av(x.name)}<span style="flex:1;min-width:0"><b>${hl(x.name,n)}</b><span class="mut small" style="display:block">${esc(x.city)} · ${hl(x.mobile,m.length>=4?m:'')} · ${esc(x.role)}</span></span>${have?(have.has(x.id)||have.has(pkey(x))?'<span class="chip sold">In season</span>':`<button type="button" class="btn sm pri" onclick="addFromSugg('${esc(x.id)}')">${ic('plus')}Add</button>`):`<button type="button" class="btn sm" onclick="editMaster('${esc(x.id)}')">${ic('edit')}Edit</button>`}</div>`).join('')}</div>`;
 }
 function addFromSugg(id){['pn','pc','pm'].forEach(f=>$(f).value='');addToSeason([id])}
 function toggleSel(id,on){on?sel.add(id):sel.delete(id);updSel()}
@@ -637,13 +653,18 @@ async function spin(){
   await runSpin(pool,chosen);
   const p=S.players.find(x=>x.id===chosen.id);
   if(!p||p.status!=='waiting'||S.cur!=null)return say('The auction changed while spinning. Spin again.',1);
-  S.cur=p.id;S.bid=0;S.lead=null;S.pickFrom=pickRole;save();
+  S.cur=p.id;S.bid=0;S.lead=null;S.hist=[];S.pickFrom=pickRole;save();
 }
 // bid a chosen amount for team i: at least the next valid bid, at most what the team can still spend
 function bid(i,amt){
   if(busy||i===S.lead||S.cur==null)return;
   if(amt<nextBid()||amt>maxFor(i))return say(`${S.teams[i].name} can bid ${num(nextBid())} to ${num(maxFor(i))}.`,1);
-  S.bid=amt;S.lead=i;save();
+  (S.hist||(S.hist=[])).push({bid:S.bid,lead:S.lead});S.bid=amt;S.lead=i;save();
+}
+// take back the last bid on the player under auction (an accidental tap), back to the previous price and leader
+function undoBid(){
+  if(busy||S.cur==null||!S.hist?.length)return;const last=S.hist.pop(),t=S.teams[S.lead];
+  S.bid=last.bid;S.lead=last.lead;save(`Bid by ${t?t.name:'the team'} undone.`);
 }
 const INCS=[10,20,50,100];
 // amount buttons for a team: fixed raises over the current price (the base price before any bid), then Max
@@ -652,7 +673,7 @@ const bidOpts=i=>{const cur=S.lead===null?BASE:S.bid,m=maxFor(i);
 async function close_(sold){
   if(busy)return;const p=player();
   if(sold){p.status='sold';p.team=S.lead;p.price=S.bid}else p.status='unsold';
-  S.cur=null;S.lead=null;S.bid=0;
+  S.cur=null;S.lead=null;S.bid=0;S.hist=[];
   if(await save())showResult(p);
 }
 function relist(){if(busy)return;S.players.forEach(p=>{if(p.status==='unsold')p.status='waiting'});save()}
@@ -689,8 +710,9 @@ function play(kind){
   else{[392,349.23,311.13].forEach((f,i)=>tone(f,t+i*.26,.3,'triangle',.16));tone(261.63,t+.8,.8,'triangle',.16,196)}
 }
 function toggleSound(){snd=!snd;try{localStorage.setItem('snd',snd?'on':'off')}catch(e){}if(snd){actx();play('sold')}render()}
-const HEAD=['Name','City','Mobile','Role','Batting','Bowling','Price'];
-const rows=i=>squad(i).map(p=>[p.name,p.city,p.mobile,p.role,p.bat,p.bowl,p.price]);
+// squad downloads list the players only; bid prices stay in the app
+const HEAD=['Name','City','Mobile','Role','Batting','Bowling'];
+const rows=i=>squad(i).map(p=>[p.name,p.city,p.mobile,p.role,p.bat,p.bowl]);
 const file=i=>S.teams[i].name.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,25)||'team';
 function excel(i){
   const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([HEAD,...rows(i)]),file(i));
@@ -781,7 +803,7 @@ function seasonCard(s){
   const auc=s.auctionAt?`<span class="meta">${ic('gavel')}Auction ${fmtDT(s.auctionAt)}</span>`:'',mt=s.matches?`<span class="meta">${ic('cal')}Matches ${fmtDays(s.matches)}</span>`:'';
   if(key&&schedId===s.id)return `<div class="card season editing"><h2>${ic('cal')}Schedule · ${esc(s.name)}</h2><form class="form" onsubmit="event.preventDefault();saveSched('${id}')">${schedFields('e',s)}<button class="btn pri">${ic('check')}Save schedule</button><button type="button" class="btn" onclick="schedId=null;render()">Cancel</button></form></div>`;
   if(!key&&lock)return `<div class="card season locked" aria-label="${esc(s.name)} opens ${fmtDT(s.auctionAt)}"><div class="open"><span class="ic">${ic('lock')}</span><span style="min-width:0"><b>${esc(s.name)}</b><span class="meta">${ic('gavel')}Auction starts ${fmtDT(s.auctionAt)}</span>${mt}<span class="cd" data-cd="${s.openAt}">${cdTxt(s.openAt-Date.now())}</span></span></div></div>`;
-  const status=key?(lock?'<span class="chip waiting">Upcoming · hidden from guests</span>':s.auctionAt?'<span class="chip sold">Open to guests</span>':'<span class="chip">No auction time · open to guests</span>'):'<span class="chip live">Live</span>';
+  const status=key?(lock?'<span class="chip waiting">Hidden from guests until the auction</span>':s.auctionAt?'<span class="chip sold">Open to guests</span>':'<span class="chip">Open to guests · no auction time</span>'):'<span class="chip live">Live</span>';
   return `<div class="card season"><button class="open" onclick="open_('${id}')"><span class="ic">${ic('trophy')}</span><span style="min-width:0"><b>${esc(s.name)}</b>${auc}${mt}<span class="meta">${status}</span></span><span class="go">${ic('chev')}</span></button>${key?`<div class="sacts"><button class="btn icon ghost" onclick="schedId='${id}';render()" title="Schedule" aria-label="Schedule ${esc(s.name)}">${ic('cal')}</button><button class="btn icon ghost danger" onclick="delSeason('${id}')" title="Delete season" aria-label="Delete season ${esc(s.name)}">${ic('trash')}</button></div>`:''}</div>`;
 }
 function viewSeasons(){
@@ -840,10 +862,10 @@ function viewMaster(){
   const ed=editId&&master.find(x=>x.id===editId);
   return `<div class="ph"><div><h1>Master list</h1><p>Every player you can add to a season. Add them once, reuse them every season.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn">${ic('sheet')}Import Excel<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(this)"></label><button class="btn ghost" onclick="template()">${ic('pdf')}Template</button></div></div>
-  <div class="split"><div class="card"><h2>${ic(ed?'edit':'plus')}${ed?'Edit '+esc(ed.name):'Add a player'}</h2><p class="sub">Mobile numbers are only visible to admins and must be unique.</p>${playerForm('saveMaster()',ed?'Save changes':'Add to master list')}</div>
+  <div class="split"><div class="card"><h2>${ic(ed?'edit':'plus')}${ed?'Edit '+esc(ed.name):'Add a player'}</h2><p class="sub">Mobile numbers are only visible to admins. Players can share a number.</p>${playerForm('saveMaster()',ed?'Save changes':'Add to master list')}</div>
   <div class="card"><h2>${ic('users')}Players <span class="chip">${master.length}</span></h2>
     ${master.length?`<div class="toolbar">${searchBox(mq,"mq=this.value;filterRows('#mlist tbody tr',mq,'','mnone')",'Search name, city, role or mobile')}</div>
-    <table class="cards" id="mlist"><thead><tr><th>Player<th>City<th>Mobile<th>Role<th></tr></thead><tbody>${master.map(m=>`<tr data-q="${qOf(m)}"><td class="c-main"><span class="pcell">${av(m.name)}<span data-t="${esc(m.name)}">${esc(m.name)}</span></span><td class="c-x" data-t="${esc(m.city)}">${esc(m.city)}<td class="c-x" data-t="${esc(m.mobile)}">${esc(m.mobile)}<td class="c-x">${esc(m.role)}<span class="mut small c-sub">${esc(m.bat)}${m.bowl!=='None'?' · '+esc(m.bowl):''}</span><td class="c-st"><span class="rowacts"><button class="btn sm ghost" onclick="editMaster('${esc(m.id)}')" aria-label="Edit ${esc(m.name)}">${ic('edit')}</button><button class="btn sm ghost danger" onclick="delMaster('${esc(m.id)}')" aria-label="Delete ${esc(m.name)}">${ic('trash')}</button></span></tr>`).join('')}</tbody></table>
+    <div class="tscroll"><table class="cards" id="mlist"><thead><tr><th>Player<th>Mobile<th>Role<th></tr></thead><tbody>${master.map(m=>`<tr data-q="${qOf(m)}"><td class="c-main"><span class="pcell">${av(m.name)}<span><span data-t="${esc(m.name)}">${esc(m.name)}</span><span class="mut small pcity" data-t="${esc(m.city)}">${esc(m.city)}</span></span></span><td class="c-x c-mob" data-t="${esc(m.mobile)}">${esc(m.mobile)}<td class="c-x">${esc(m.role)}<span class="mut small c-sub">${esc(m.bat)}${m.bowl!=='None'?' · '+esc(m.bowl):''}</span><td class="c-st"><span class="rowacts"><button class="btn sm ghost" onclick="editMaster('${esc(m.id)}')" aria-label="Edit ${esc(m.name)}">${ic('edit')}</button><button class="btn sm ghost danger" onclick="delMaster('${esc(m.id)}')" aria-label="Delete ${esc(m.name)}">${ic('trash')}</button></span></tr>`).join('')}</tbody></table></div>
     <p class="mut empty" id="mnone" hidden>No players match.</p>`
     :`<div class="empty"><div class="ill">${ic('user')}</div><h3>No players yet</h3><p>Add players one by one, or import an Excel sheet using the template.</p></div>`}</div></div>`;
 }
@@ -857,12 +879,12 @@ function viewAuction(){
   const sold=S.players.filter(p=>p.status==='sold'),unsold=S.players.filter(p=>p.status==='unsold').length;
   const waiting=S.players.length-sold.length-unsold-(S.cur!=null?1:0),spent=sold.reduce((a,p)=>a+p.price,0);
   const vcs=schedBar()+(key?'':`<div class="vcs" id="vc">${vcHtml()}</div>`);
-  const stats=vcs+`<div class="stats">${[['Sold',sold.length],['Waiting',Math.max(0,waiting)],['Unsold',unsold],['Points spent',num(spent)]].map(([l,v])=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const stats=vcs+`<div class="stats">${[['Sold',sold.length],['Waiting',Math.max(0,waiting)],['Unsold',unsold],['<span class="hide-s">Points spent</span><span class="show-s">Spent</span>',num(spent)]].map(([l,v])=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
   const recent=sold.slice(-5).reverse();
   const recentCard=recent.length?`<div class="card recent"><h2>${ic('trophy')}Latest sales</h2><ul style="margin-top:8px">${recent.map(p=>`<li>${av(S.teams[p.team]?.name,p.team)}<span><b>${esc(p.name)}</b><span class="mut small" style="display:block">${esc(S.teams[p.team]?.name)}</span></span><span class="pr">${num(p.price)}</span></li>`).join('')}</ul></div>`:'';
   const p=player();
   if(!p)return stats+`<div class="auction"><div class="card empty"><div class="ill">${ic('ball')}</div><h3>Waiting for the next player</h3><p>${key?(waiting>0?`${waiting} player${waiting>1?'s':''} ready to go under the hammer.`:'No players waiting. Add players or bring back the unsold ones.'):'The next player will appear here when bidding starts.'}</p>
-    ${key?pickerBar()+`<div class="actions" style="max-width:480px;margin-inline:auto"><button class="btn pri" onclick="spin()" ${rolePool().length?'':'disabled'}>${ic('dice')}Spin randomizer</button><button class="btn" onclick="relist()" ${unsold?'':'disabled'}>${ic('undo')}Bring back unsold</button></div>`:''}</div>${recentCard}</div>`;
+    ${key?pickerBar()+`<div class="actions stack2" style="max-width:480px;margin-inline:auto"><button class="btn pri" onclick="spin()" ${rolePool().length?'':'disabled'}>${ic('dice')}Spin randomizer</button><button class="btn" onclick="relist()" ${unsold?'':'disabled'}>${ic('undo')}Bring back unsold</button></div>`:''}</div>${recentCard}</div>`;
   const cur=S.lead===null?BASE:S.bid,lt=S.lead!==null?S.teams[S.lead]:null;
   const bumped=lastBid!==null&&lastBid!==cur;lastBid=cur;
   const board=`<div class="board"><div class="top"><span class="lbl">Player under auction</span><span class="chip live">Live</span></div>
@@ -870,15 +892,15 @@ function viewAuction(){
     <div class="price"><div><div class="lbl">${lt?'Current bid':'Base price'}</div><div class="bid${bumped?' bump':''}">${num(cur)}</div></div>
     ${lt?`<div class="leader">${av(lt.name,S.lead)}<div><small>Leading</small><b>${esc(lt.name)}</b></div></div>`:`<div class="leader"><div><small>Status</small><b>Awaiting first bid</b></div></div>`}</div></div>`;
   const ctrl=key?`<div><div class="hint"><h2 style="font-size:1.05rem">Place a bid</h2><span class="chip">${S.lead===null?'Base price':'Current bid'}: <b>${num(S.lead===null?BASE:S.bid)}</b></span></div>
-    <div class="bids">${S.teams.map((t,i)=>`<div class="tb${i===S.lead?' lead':can(i)?'':' out'}" style="--tc:${hue(i)}">${av(t.name,i)}<span><b>${esc(t.captain)}</b><small>${esc(t.name)}</small></span><span class="mx">${i===S.lead?'<b>Leading</b>':`max<b>${num(maxFor(i))}</b>`}</span><span class="meter"><i style="width:${pct(left(i),t.purse)}%"></i></span>
+    <div class="bids">${S.teams.map((t,i)=>`<div class="tb${i===S.lead?' lead':can(i)?'':' out'}" style="--tc:${hue(i)}">${av(t.name,i)}<span style="min-width:0"><b>${esc(t.captain)}</b><small>${esc(t.name)}</small>${i===S.lead?'<span class="chip lead-chip">★ Leading</span>':''}</span><span class="mx">${i===S.lead?'':`max<b>${num(maxFor(i))}</b>`}</span><span class="meter"><i style="width:${pct(left(i),t.purse)}%"></i></span>
       ${i===S.lead?'':`<div class="incs" role="group" aria-label="Bid for ${esc(t.name)}">${bidOpts(i).map(o=>`<button class="inc${o.l==='Max'?' max':''}" onclick="bid(${i},${o.a})" ${o.ok?'':'disabled'} aria-label="Bid ${o.a} for ${esc(t.name)}"><b>${o.l}</b><small>${num(o.a)}</small></button>`).join('')}</div>`}</div>`).join('')||'<div class="card empty">Add teams first.</div>'}</div>
-    <div class="actions"><button class="btn pri" onclick="close_(true)" ${S.lead===null?'disabled':''}>${ic('gavel')}<span>Sold<span class="hide-m">${lt?' to '+esc(lt.name):''}</span></span></button><button class="btn danger" onclick="close_(false)">${ic('x')}Unsold</button></div></div>`
-    :`<div class="stack"><div class="card"><h2>${ic('users')}Team purses</h2><div class="stack" style="margin-top:12px">${S.teams.map((t,i)=>`<div style="--tc:${hue(i)}"><div style="display:flex;justify-content:space-between;gap:8px;font-size:.9rem;margin-bottom:6px"><b>${esc(t.name)}</b><span class="mut">${num(left(i))} left</span></div><div class="meter"><i style="width:${pct(left(i),t.purse)}%"></i></div></div>`).join('')}</div></div>${recentCard}</div>`;
+    <div class="actions three"><button class="btn" onclick="undoBid()" ${S.hist?.length?'':'disabled'} title="Take back the last bid">${ic('undo')}<span>Undo<span class="hide-s"> bid</span></span></button><button class="btn pri" onclick="close_(true)" ${S.lead===null?'disabled':''}>${ic('gavel')}<span>Sold<span class="hide-m">${lt?' to '+esc(lt.name):''}</span></span></button><button class="btn danger" onclick="close_(false)">${ic('x')}Unsold</button></div></div>`
+    :`<div class="stack"><div class="card"><h2>${ic('users')}Team purses</h2><div class="stack" style="margin-top:12px">${S.teams.map((t,i)=>`<div style="--tc:${hue(i)}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.9rem;margin-bottom:6px"><b style="min-width:0;overflow-wrap:anywhere">${esc(t.name)}</b><span class="mut" style="white-space:nowrap">${num(left(i))} left</span></div><div class="meter"><i style="width:${pct(left(i),t.purse)}%"></i></div></div>`).join('')}</div></div>${recentCard}</div>`;
   return stats+`<div class="auction live">${board}${ctrl}</div>`;
 }
 function viewSquads(){
   if(!S.teams.length)return `<div class="card empty"><div class="ill">${ic('users')}</div><h3>No teams yet</h3><p>${key?'Add teams in the Teams tab.':'Teams will appear once the auctioneer adds them.'}</p></div>`;
-  return `<div class="grid">${S.teams.map((t,i)=>{const sq=squad(i);return `<div class="card team${R&&R.winner===i?' won':''}" style="--tc:${hue(i)}"><div class="hd">${av(t.name,i)}<div style="min-width:0;flex:1"><b>${esc(t.name)}</b><span class="mut small">Captain ${esc(t.captain)}</span></div>${R&&R.winner===i?`<span class="chip champ">${ic('trophy')}Champion</span>`:R&&R.runnerUp===i?'<span class="chip">Runner-up</span>':''}</div>
+  return `<div class="grid">${S.teams.map((t,i)=>{const sq=squad(i);return `<div class="card team${R&&R.winner===i?' won':''}" style="--tc:${hue(i)}"><div class="hd">${av(t.name,i)}<div style="min-width:0;flex:1 1 140px;overflow-wrap:anywhere"><b>${esc(t.name)}</b><span class="mut small">Captain ${esc(t.captain)}</span></div>${R&&R.winner===i?`<span class="chip champ">${ic('trophy')}Champion</span>`:R&&R.runnerUp===i?'<span class="chip">Runner-up</span>':''}</div>
     <div class="bd"><div class="kv"><div><b>${sq.length}/${t.size}</b><span>Players</span></div><div><b>${num(left(i))}</b><span>Points left</span></div><div><b>${num(maxFor(i))}</b><span>Max bid</span></div></div>
     <div class="meter"><i style="width:${pct(t.purse-left(i),t.purse)}%"></i></div><div class="mut small" style="margin-top:4px">${num(t.purse-left(i))} of ${num(t.purse)} points spent</div>
     ${sq.length?`<ul class="roster">${sq.map(p=>`<li><span><b>${esc(p.name)}</b><span class="mut small" style="display:block">${esc(p.role)}</span></span><span class="pr">${num(p.price)}</span></li>`).join('')}</ul>`:'<p class="mut small" style="margin:12px 0 0">No players bought yet.</p>'}</div>
@@ -891,7 +913,7 @@ function viewTeams(){
 }
 function viewPlayers(){
   const counts={all:S.players.length};S.players.forEach(p=>counts[p.status]=(counts[p.status]||0)+1);
-  const have=master&&inSeasonKeys(),avail=master?master.filter(m=>!have.has(m.id)&&!have.has(mob(m.mobile))):[];
+  const have=master&&inSeasonKeys(),avail=master?master.filter(m=>!have.has(m.id)&&!have.has(pkey(m))):[];
   [...sel].forEach(id=>{if(!avail.some(m=>m.id===id))sel.delete(id)});
   const picker=!master?`<div class="empty"><h3>Loading master list…</h3></div>`
     :!master.length?`<div class="empty"><div class="ill">${ic('users')}</div><h3>Master list is empty</h3><p>Add players to the master list first, or create one below.</p><button class="btn" onclick="home();setHome('master')">${ic('users')}Open master list</button></div>`
@@ -905,14 +927,14 @@ function viewPlayers(){
     <div class="card"><h2>${ic('user')}In this season <span class="chip">${S.players.length}</span></h2>
     ${S.players.length?`<div class="toolbar">${searchBox(pq,'pq=this.value;filterPlayers()','Search name, city or role')}
     <div class="filters">${['all','waiting','sold','unsold'].map(f=>`<button data-f="${f}" onclick="pf='${f}';filterPlayers()">${f[0].toUpperCase()+f.slice(1)} ${counts[f]||0}</button>`).join('')}</div></div>
-    <table class="cards" id="plist"><thead><tr><th>Player<th>City<th>Mobile<th>Role<th>Status</tr></thead><tbody>${S.players.map(p=>`<tr data-s="${esc(p.status)}" data-q="${qOf(p)}"><td class="c-main"><span class="pcell">${av(p.name)}<span data-t="${esc(p.name)}">${esc(p.name)}</span></span><td class="c-x" data-t="${esc(p.city)}">${esc(p.city)}<td class="c-x" data-t="${esc(p.mobile)}">${esc(p.mobile)}<td class="c-x">${esc(p.role)}${p.status==='sold'?' · '+esc(S.teams[p.team]?.name)+' · '+num(p.price):''}<td class="c-st"><span class="rowacts"><span class="chip ${esc(p.status)}">${S.cur===p.id?'on auction':esc(p.status)}</span>${p.status!=='sold'&&S.cur!==p.id?`<button class="btn sm ghost danger" onclick="removeFromSeason(${p.id})" title="Remove from season" aria-label="Remove ${esc(p.name)} from season">${ic('x')}</button>`:''}</span></tr>`).join('')}</tbody></table>
+    <div class="tscroll"><table class="cards" id="plist"><thead><tr><th>Player<th>Mobile<th>Role<th>Status</tr></thead><tbody>${S.players.map(p=>`<tr data-s="${esc(p.status)}" data-q="${qOf(p)}"><td class="c-main"><span class="pcell">${av(p.name)}<span><span data-t="${esc(p.name)}">${esc(p.name)}</span><span class="mut small pcity" data-t="${esc(p.city)}">${esc(p.city)}</span></span></span><td class="c-x c-mob" data-t="${esc(p.mobile)}">${esc(p.mobile)}<td class="c-x">${esc(p.role)}${p.status==='sold'?`<span class="mut small c-sub">${esc(S.teams[p.team]?.name)} · ${num(p.price)}</span>`:''}<td class="c-st"><span class="rowacts"><span class="chip ${esc(p.status)}">${S.cur===p.id?'on auction':esc(p.status)}</span>${p.status!=='sold'&&S.cur!==p.id?`<button class="btn sm ghost danger" onclick="removeFromSeason(${p.id})" title="Remove from season" aria-label="Remove ${esc(p.name)} from season">${ic('x')}</button>`:''}</span></tr>`).join('')}</tbody></table></div>
     <p class="mut empty" id="pnone" hidden>No players match.</p>`
     :`<div class="empty"><div class="ill">${ic('user')}</div><h3>No players in this season</h3><p>Add players from the master list.</p></div>`}</div></div>`;
 }
 function render(){
   writeHash();
   const v=$('view'),inSeason=!!(sid&&(key||guest)),sn=inSeason&&seasons.find(s=>s.id===sid);
-  $('sub').textContent=sn?sn.name:'Live bidding for your league';
+  $('ttl').textContent=sn?sn.name:'Cricket Player Auction';$('sub').textContent=sn?'Cricket Player Auction':'Live bidding for your league';
   $('acts').innerHTML=(inSeason?`<button class="btn sm ghost" onclick="home()">${ic('back')}<span class="hide-m">Seasons</span></button><button class="btn sm ghost snd${snd?' on':''}" onclick="toggleSound()" aria-pressed="${snd}" title="Sound for sold and unsold">${ic(snd?'vol':'mute')}<span class="hide-m">Sound ${snd?'on':'off'}</span></button>`:'')
     +(key||guest?`<span class="who"><span><span class="tag">${key?'Admin':'Guest'}</span> <span class="nm">${key?'':esc(guest)}</span></span><button class="btn icon ghost" onclick="logout()" title="Log out" aria-label="Log out">${ic('out')}</button></span>`:'');
   renderTabs();

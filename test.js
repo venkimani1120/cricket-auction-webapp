@@ -75,13 +75,14 @@ const call = (path, method = 'GET', body, admin = true) => fetch(base + path, {
   // master list
   assert.strictEqual((await call('players', 'GET', undefined, false)).status, 401);
   const mobile = '9' + String(Date.now()).slice(-9);
-  const add = await (await call('players', 'POST', { players: [{ name: 'M1', city: 'C', mobile }, { name: 'M1 again', city: 'C', mobile }, { name: '', city: 'C', mobile: '1' }] })).json();
-  assert.deepStrictEqual([add.added, add.duplicates, add.invalid], [1, 1, 1]);
+  const add = await (await call('players', 'POST', { players: [{ name: 'M1', city: 'C', mobile }, { name: 'M2', city: 'C', mobile }, { name: 'm1 ', city: 'C', mobile }, { name: '', city: 'C', mobile: '1' }] })).json();
+  assert.deepStrictEqual([add.added, add.duplicates, add.invalid], [2, 1, 1]); // same mobile is fine, same name + mobile is not
   const list = await (await call('players')).json();
-  const m = list.find(p => p.id === add.ids[0]);
+  const m = list.find(p => add.ids.includes(p.id) && p.name === 'M1');
   assert.strictEqual(m.role, 'Batsman');
   assert.strictEqual((await call('players/' + m.id, 'PUT', { ...m, name: 'M1 edited' })).status, 204);
-  assert.strictEqual((await call('players/' + m.id, 'DELETE')).status, 204);
+  assert.strictEqual((await call('players/' + m.id, 'PUT', { ...m, name: 'M2' })).status, 409);
+  for (const pid of add.ids) assert.strictEqual((await call('players/' + pid, 'DELETE')).status, 204);
   assert.ok(!(await (await call('players')).json()).some(p => p.id === m.id));
   console.log('All checks passed');
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => server.kill());
